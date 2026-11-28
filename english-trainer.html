@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Trainer</title>
+<style>
+:root{
+  --bg:#f4f6f9;--card:#ffffff;--ink:#141a22;--mut:#5a6575;--line:#dce1e8;
+  --acc:#1b4fd8;--acc-ink:#ffffff;--acc-soft:#e8eefc;
+  --ok:#11763b;--okbg:#e3f4ea;--bad:#b3261e;--badbg:#fceaea;--warn:#7a5200;--warnbg:#fff3d6;
+  --shadow:0 1px 2px rgba(20,26,34,.06),0 4px 14px rgba(20,26,34,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e1218;--card:#161b23;--ink:#e8ecf2;--mut:#9aa5b5;--line:#2a313c;
+    --acc:#6f95ff;--acc-ink:#0a1020;--acc-soft:#1b2540;
+    --ok:#62d28d;--okbg:#10281a;--bad:#ff8c82;--badbg:#341613;--warn:#e8b75d;--warnbg:#33270d;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+.brand{display:flex;align-items:baseline;gap:12px;padding:12px 0 4px}
+.brand h1{font-size:20px;margin:0;letter-spacing:.2px}
+.brand span{color:var(--mut);font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto;padding:4px 0 8px}
+nav button{background:none;border:0;color:var(--mut);font:inherit;font-size:15px;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+nav button:hover{background:var(--acc-soft);color:var(--ink)}
+nav button.on{background:var(--acc);color:var(--acc-ink)}
+main{padding:22px 0 60px}
+h2{font-size:24px;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px}
+.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tile .n{font-size:30px;font-weight:700;line-height:1.1}
+.tile .l{color:var(--mut);font-size:13px}
+.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--acc)}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{padding:6px 12px;font-size:14px}
+.btn.danger{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{flex:1}
+label.opt{display:flex;gap:8px;align-items:flex-start;padding:6px 0;cursor:pointer}
+label.opt input{margin-top:5px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend{font-weight:700;margin-bottom:6px;padding:0}
+select,input[type=text],textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+select{width:auto}
+input[type=text]:focus,textarea:focus,select:focus,.btn:focus-visible,nav button:focus-visible,.tok:focus-visible,.choice:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
+.sesshead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.sesshead .t{font-weight:700}
+.sesshead .bar{flex:1}
+.label{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin-bottom:8px}
+.prompt{font-size:24px;font-weight:650;margin:4px 0 16px;line-height:1.35}
+.prompt.sm{font-size:19px;font-weight:600}
+.blank{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--acc);vertical-align:baseline;margin:0 2px}
+.choices{display:grid;gap:10px}
+.choice{text-align:left;font:inherit;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
+.choice:hover:not(:disabled){border-color:var(--acc)}
+.choice.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.choice.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.choice:disabled{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:10px;border:1px solid}
+.fb.ok{background:var(--okbg);border-color:var(--ok)}
+.fb.no{background:var(--badbg);border-color:var(--bad)}
+.fb.near{background:var(--warnbg);border-color:var(--warn)}
+.fb b.h{display:block;margin-bottom:2px}
+.fb.ok b.h{color:var(--ok)}.fb.no b.h{color:var(--bad)}.fb.near b.h{color:var(--warn)}
+.fb .ex{margin-top:8px;color:var(--mut);font-style:italic}
+input.gap{width:8em;display:inline-block;padding:4px 8px;margin:0 3px;border-radius:8px;text-align:center}
+input.gap.ok{border-color:var(--ok);background:var(--okbg)}
+input.gap.no{border-color:var(--bad);background:var(--badbg)}
+.line,.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:50px;padding:8px;border-radius:10px}
+.line{border:2px dashed var(--line);margin-bottom:12px;background:var(--bg)}
+.tok{font:inherit;background:var(--card);color:var(--ink);border:1.5px solid var(--line);padding:6px 12px;border-radius:8px;cursor:pointer}
+.tok:hover:not(:disabled){border-color:var(--acc)}
+.tok:disabled{opacity:.3;cursor:default}
+.hint{color:var(--warn);min-height:1.4em;margin-top:8px;font-size:14px}
+.flash{min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;cursor:pointer;border:1.5px solid var(--line);border-radius:14px;padding:24px;background:var(--bg)}
+.flash .big{font-size:32px;font-weight:700}
+.flash .sub{color:var(--mut);font-style:italic}
+.rate{display:flex;gap:12px;margin-top:14px}
+.rate .btn{flex:1}
+table.list{width:100%;border-collapse:collapse}
+table.list td,table.list th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.list th{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.f{background:var(--acc)}
+.rule{border-left:4px solid var(--acc);padding:2px 0 2px 14px;margin:14px 0}
+.rule ul{margin:6px 0 0;padding-left:20px}
+.rule li{margin:3px 0}
+.tag{display:inline-block;background:var(--acc-soft);color:var(--acc);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:600}
+.topic{cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.topic:hover{border-color:var(--acc)}
+.big-score{font-size:56px;font-weight:800;line-height:1}
+.bars .r{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;margin:8px 0}
+@media (max-width:560px){.bars .r{grid-template-columns:100px 1fr 48px}.prompt{font-size:21px}.rate{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><h1>English Trainer</h1><span>Unit 2, Unit 3 und Grammar 10 bis 14</span></div>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<div class="wrap"><main id="main"></main></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ------------------------------------------------------------------ */
+/* Hilfsfunktionen                                                     */
+/* ------------------------------------------------------------------ */
+const $ = (s, el) => (el || document).querySelector(s);
+function h(tag, a, ...kids) {
+  const e = document.createElement(tag);
+  if (a) for (const k in a) {
+    const v = a[k];
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+const rnd = n => Math.floor(Math.random() * n);
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const store = {
+  load(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+function speak(t) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t.replace(/\*/g, '').replace(/^to /, ''));
+    u.lang = 'en-GB'; u.rate = 0.9; speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+/* Englische Saetze vergleichen: Kurzformen werden ausgeschrieben, Satzzeichen ignoriert */
+function norm(s) {
+  return s.toLowerCase().replace(/[‘’`´]/g, "'")
+    .replace(/\bwon't\b/g, 'will not').replace(/\bcan't\b/g, 'cannot').replace(/\bshan't\b/g, 'shall not')
+    .replace(/n't\b/g, ' not').replace(/'ll\b/g, ' will').replace(/'d\b/g, ' would')
+    .replace(/'m\b/g, ' am').replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have')
+    .replace(/[^a-z0-9äöüß' -]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function stripEn(s) {
+  return norm(s).replace(/-/g, ' ').replace(/^to /, '').replace(/\b(sb|sth)\b/g, ' ').replace(/\s+/g, ' ').trim();
+}
+const fold = s => s.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
+function stripDe(s) {
+  s = s.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-zäöüß\s-]/g, ' ');
+  s = s.replace(/\b(jdn|jdm|jds|etw|jemanden|jemandem|jemandes|etwas|sich)\b/g, ' ');
+  s = s.replace(/\s+/g, ' ').trim().replace(/^(der|die|das|ein|eine|den|dem|des)\s+/, '');
+  return fold(s.replace(/-/g, '').trim());
+}
+const deAlts = s => s.split(/\s*[,;\/]\s*/).filter(Boolean);
+function exNode(s, blank) {
+  const span = h('span');
+  s.split(/\*(.+?)\*/).forEach((p, i) => {
+    if (i % 2) span.append(blank ? h('span', { class: 'blank' }, '       ') : h('b', null, p));
+    else span.append(p);
+  });
+  return span;
+}
+const plain = s => s.replace(/\*/g, '');
+
+/* ------------------------------------------------------------------ */
+/* Vokabeln: Zeilenformat  Englisch | Deutsch | Beispielsatz           */
+/* Das Zielwort im Beispielsatz steht zwischen *Sternchen*.            */
+/* ------------------------------------------------------------------ */
+const RAW = `
+#U2A|Unit 2, Part A
+marvellous|wunderbar, großartig|We had a *marvellous* time in Manchester.
+industrial|industriell, Industrie-|Manchester was a very *industrial* city in the nineteenth century.
+revolution|die Revolution|The Industrial *Revolution* began in England.
+revelation|die Enthüllung, die Offenbarung|The newspaper article was a real *revelation*.
+easy-going|gelassen, unbeschwert|My teacher is *easy-going*, but my maths teacher is very strict.
+nosy|neugierig|The people next to us always ask so many questions. They're terribly *nosy*.
+to invent|erfinden|Who *invented* the telephone?
+invention|die Erfindung|The wheel was a great *invention*.
+to stand up for sb.|sich für jdn. einsetzen, für jdn. eintreten|It's important to *stand up for* your friends.
+to continue|fortfahren, weitermachen, fortsetzen|Let's *continue* the game after lunch.
+crowd|die Menschenmenge, die Menge|A large *crowd* gathered in front of the town hall.
+to gather|sich versammeln, sammeln|We *gathered* on the beach and sang songs.
+signature|die Unterschrift|Please put your *signature* at the bottom of the page.
+to sign|unterschreiben|She is *signing* a letter.
+wheelchair|der Rollstuhl|He has used a *wheelchair* since the accident.
+surface|die Oberfläche|Seventy percent of the earth's *surface* is water.
+worth|wert|The old ring is *worth* a lot of money.
+to admire sb.|jdn. bewundern|She's a great artist. I *admire* her paintings.
+to score|ein Tor schießen, erzielen|He *scored* the winning goal in the last minute.
+score|der Spielstand, das Ergebnis|The *score* is two to one.
+to bounce|aufspringen, abprallen|The ball *bounced* all the way down the road.
+tricky|schwierig, knifflig|It's *tricky*, but not impossible.
+to control|kontrollieren, steuern|He *controlled* the ball with his chest.
+to impress|beeindrucken|Her speech *impressed* everyone.
+achievement|die Leistung, die Errungenschaft|Winning the cup was a great *achievement*.
+to achieve|erreichen, schaffen|If you work hard, you can *achieve* a lot.
+quotation marks|die Anführungszeichen|You write direct speech in *quotation marks*.
+result|das Ergebnis|The *result* of the match was three to one.
+birth|die Geburt|Please write your date and place of *birth*.
+#U2B|Unit 2, Part B
+definitely|auf jeden Fall, ganz bestimmt|I *definitely* got the last question wrong.
+choice|die Wahl, die Auswahl|You have a *choice* between tea and coffee.
+supporter|der Anhänger, der Fan|Bayern Munich has more *supporters* than any other German club.
+original|ursprünglich, original|The *original* film is better than the new one.
+ups and downs|das Auf und Ab, die Höhen und Tiefen|My family had lots of *ups and downs* last year.
+to drop out of|aussteigen aus, abbrechen|He *dropped out of* the race after ten minutes.
+league|die Liga|Which *league* is Celtic playing in this year?
+international|international|It is a big *international* tournament.
+trophy|der Pokal, die Trophäe|The captain held up the *trophy*.
+rival|der Rivale, der Gegner|Celtic and Rangers are *rival* football clubs.
+rivalry|die Rivalität|There's a lot of *rivalry* between my sister and me.
+successful|erfolgreich|She is a very *successful* actor.
+manager|der Trainer, der Manager|The *manager* picked a new team.
+million|die Million|The new stadium cost more than a *million* pounds.
+hopefully|hoffentlich|*Hopefully*, it won't rain tomorrow.
+less|weniger|I have *less* money than you.
+excitement|die Aufregung|There was a lot of *excitement* before the match.
+exciting|aufregend, spannend|The film was really *exciting*.
+to allow|erlauben|Does your school *allow* mobiles in class?
+the pros and cons|das Für und Wider, die Vor- und Nachteile|Let's talk about the *pros and cons*.
+to deal with sth.|mit etw. umgehen, sich um etw. kümmern|How do you *deal with* stress?
+format|das Format|I like the *format* of this quiz show.
+to advise sb. to do sth.|jdm. raten, etw. zu tun|The doctor *advised* him to eat much more fruit.
+during|während (Präposition)|I fell asleep *during* the film.
+while|während (Konjunktion)|I fell asleep *while* I was watching the film.
+to punish|bestrafen|The teacher *punished* the class with extra homework.
+punishment|die Strafe|My *punishment* was no TV for a week.
+brush|der Pinsel, die Bürste|He cleaned the *brush* after painting.
+bone|der Knochen|A dog's body has 321 *bones*.
+#U2C|Unit 2, Part C und Story
+proper|richtig, ordentlich|It's important to have a *proper* breakfast.
+to remind sb. of sth.|jdn. an etw. erinnern|Please *remind* me that it's Grandma's birthday on Friday.
+to remember|sich erinnern|Do you *remember* her name?
+reminder|die Erinnerung|Let me send you a *reminder* a week before the party.
+though|obwohl, doch|He's still hungry *though* he has eaten a lot.
+nickname|der Spitzname|Do you have a *nickname* at school?
+to bother sb.|jdn. stören, jdn. belästigen|The noise doesn't *bother* me.
+to tackle|angreifen, sich einer Sache annehmen|He *tackled* the player and got a yellow card.
+to shoot|schießen|He *shot* at the goal.
+to suppose|annehmen, vermuten|I *suppose* he's right.
+sporty|sportlich|My sister is very *sporty*.
+goalkeeper|der Torwart|The *goalkeeper* saved the penalty.
+pitch|das Spielfeld, der Platz|The players ran onto the *pitch*.
+net|das Netz|The ball hit the back of the *net*.
+whistle|die Trillerpfeife, pfeifen|The referee blew his *whistle*.
+free kick|der Freistoß|The referee gave us a *free kick*.
+to dribble|dribbeln|He *dribbled* past three players.
+penalty|der Elfmeter|He missed the *penalty*.
+to miss|verpassen, verfehlen|He *missed* the bus this morning.
+substitute|der Einwechselspieler, der Ersatz|He came on as a *substitute* in the 60th minute.
+to block|blockieren|The goalkeeper *blocked* the shot.
+equipment|die Ausrüstung|You need good *equipment* for camping.
+to mention|erwähnen|Don't *mention* it.
+aim|das Ziel|My *aim* is to get better grades.
+reason|der Grund|What is the *reason* for your bad mood?
+mind|der Verstand, der Kopf, die Gedanken|Please tell me what's on your *mind*.
+sympathetic|mitfühlend, verständnisvoll|My teacher was very *sympathetic*.
+tough|hart, zäh, schwierig|The first day at a new school can be *tough*.
+#U3A|Unit 3, Part A
+account|das Konto, der Zugang|I forgot the password for my email *account*.
+spectator|der Zuschauer|There were 22,012 *spectators* at the match.
+sign of|das Anzeichen für|There was no *sign of* rain.
+court|der Platz (Tennis), das Gericht|They played tennis on the *court*.
+plenty of|jede Menge, reichlich|Don't run, we have *plenty of* time.
+half-time|die Halbzeit|At *half-time* the score was one to nil.
+to approach|sich nähern|A woman *approached* me and asked for directions.
+to check up on sb.|nach jdm. sehen, jdn. überprüfen|I haven't heard from Gran, so I'll *check up on* her.
+border|die Grenze|Portugal only has one *border*, with Spain.
+gateway|das Tor, der Zugang|Dover is the *gateway* to the UK.
+bagpipes|der Dudelsack|He plays the *bagpipes* in a band.
+in time|rechtzeitig|We got to the station *in time*.
+promise|das Versprechen, versprechen|Did he keep his *promise*?
+girlfriend|die Freundin (Partnerin)|His *girlfriend* is from Scotland.
+boyfriend|der Freund (Partner)|Her *boyfriend* plays the bagpipes.
+#U3B|Unit 3, Part B
+ferry|die Fähre|We took the *ferry* to the island.
+harbour|der Hafen|The boats are all in the *harbour*.
+journey|die Reise, die Fahrt|The *journey* to Wales took five hours.
+to wake up|aufwachen, aufwecken|*Wake up*! It's time for school!
+raincoat|der Regenmantel|Take your *raincoat* with you.
+cloud|die Wolke|There wasn't a *cloud* in the sky.
+to weigh|wiegen|How much does your bag *weigh*?
+to chuckle|leise lachen, kichern|Dad told a good joke and I *chuckled*.
+good-looking|gutaussehend|He is tall and *good-looking*.
+muscle|der Muskel|You need strong *muscles* to lift this box.
+witch|die Hexe|She dressed up as a *witch* for Halloween.
+climax|der Höhepunkt|The *climax* of the film is the final chase.
+to protect|schützen|Wear a helmet to *protect* your head.
+to defeat|besiegen|Our team *defeated* the champions.
+to improve|verbessern|I want to *improve* my English.
+speed|die Geschwindigkeit, das Tempo|The car was driving at high *speed*.
+product|das Produkt|This shop sells local *products*.
+`;
+const SECS = {};
+let VOCAB = [];
+function buildVocab() {
+  VOCAB = []; let sec = '';
+  RAW.split('\n').forEach(line => {
+    line = line.trim(); if (!line) return;
+    if (line[0] === '#') { const p = line.slice(1).split('|'); sec = p[0]; SECS[sec] = p[1]; return; }
+    const p = line.split('|');
+    VOCAB.push({ id: sec + ':' + p[0], sec, en: p[0], de: p[1], ex: p[2] || '' });
+  });
+  SECS.CUS = 'Eigene Wörter';
+  custom.forEach((c, i) => VOCAB.push({ id: 'CUS:' + c.en, sec: 'CUS', en: c.en, de: c.de, ex: c.ex || '', custom: true, ci: i }));
+}
+
+/* ------------------------------------------------------------------ */
+/* Speicher                                                            */
+/* ------------------------------------------------------------------ */
+const box = store.load('ev.box', {});
+const gstat = store.load('ev.gram', {});
+const hist = store.load('ev.hist', []);
+const custom = store.load('ev.custom', []);
+function getBox(id) { return (box[id] && box[id].b) || 0; }
+function recordItem(it, ok) {
+  if (it.kind === 'v') {
+    const r = box[it.id] || { b: 0, ok: 0, no: 0 };
+    if (ok) { r.b = Math.min(5, r.b + 1); r.ok++; } else { r.b = 0; r.no++; }
+    r.t = Date.now(); box[it.id] = r; store.save('ev.box', box);
+  } else if (it.kind === 'g') {
+    const r = gstat[it.gid] || { ok: 0, no: 0 };
+    if (ok) r.ok++; else r.no++;
+    gstat[it.gid] = r; store.save('ev.gram', gstat);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Grammatik: Erklaerungen und Fragen                                  */
+/* ------------------------------------------------------------------ */
+const MC = (q, o, a, x) => ({ t: 'mc', q, o, a, x });
+const GAP = (q, b, x) => ({ t: 'gap', q, b, x });
+const ORD = (s, x, alts) => ({ t: 'ord', s, x, alts: alts || [] });
+const TYP = (q, ans, x) => ({ t: 'typ', q, ans, x });
+const YN = ['Yes, it can be left out.', 'No, it must stay.'];
+
+const GRAM = [
+{
+  id: 'rel', no: '13', title: 'Defining relative clauses', de: 'Bestimmende Relativsätze',
+  rules: [
+    { h: 'Wozu braucht man sie?', p: 'Ein defining relative clause sagt genauer, welche Person oder welche Sache gemeint ist. Ohne diesen Satzteil wäre die Aussage unvollständig. Deshalb steht davor kein Komma.',
+      ex: ['A referee is a person *who* makes sure that players follow the rules.', 'A ferry is a boat *which* carries people and cars across a river.'] },
+    { h: 'Die Relativpronomen who, which und that', p: 'who steht für Personen, which für Dinge. that kann für Personen und für Dinge stehen, klingt aber etwas umgangssprachlicher. Das deutsche der, die, das wechselt je nach Bezugswort, im Englischen gibt es nur diese drei Wörter. what ist nie ein Relativpronomen.',
+      ex: ['The girl *who* lives next door is my friend.', 'A hobby is something *that* gets you out of the house.'] },
+    { h: 'Nach everything, something, nothing, all', p: 'Nach unbestimmten Wörtern steht in der Regel that.', ex: ['I like everything *that* is made of chocolate.'] },
+    { h: 'Das Pronomen ist hier Subjekt', p: 'In allen diesen Sätzen ist das Relativpronomen das Subjekt des Relativsatzes (who lives, which carries). Deshalb darf es nicht weggelassen werden. Wann es wegfallen darf, lernst du bei den contact clauses.' }
+  ],
+  qs: [
+    MC('The girl ___ lives next door is my best friend.', ['who', 'which', 'whose', 'what'], 0, 'Für Personen steht who (oder that). Hier ist who das Subjekt des Relativsatzes.'),
+    MC('A smartphone is a device ___ you can use to make calls and take photos.', ['who', 'which', 'what', 'whom'], 1, 'Für Dinge steht which (oder that).'),
+    GAP('A referee is a person ___ makes sure that the players follow the rules.', ['who|that'], 'Person: who oder that.'),
+    GAP('A bicycle is something ___ has two wheels.', ['which|that'], 'Nach something steht that, which ist auch möglich.'),
+    GAP('A winner is the person ___ gets the highest score in a competition.', ['who|that'], 'Person: who oder that.'),
+    GAP('The people ___ live in this street are very friendly.', ['who|that'], 'Personen: who oder that.'),
+    MC('Which sentence is correct?', ['The boy which won the race is my brother.', 'The boy who won the race is my brother.', 'The boy what won the race is my brother.', 'The boy, he won the race, is my brother.'], 1, 'Eine Person wird mit who angeschlossen, nicht mit which oder what.'),
+    MC('I like everything ___ is made of chocolate.', ['who', 'that', 'what', 'whom'], 1, 'Nach everything, something, nothing und all steht that.'),
+    MC('A ferry is a boat which ...', ['carries people and cars across a river.', 'comes from Jamaica.', 'has won a lot of music awards.', 'might or might not be true.'], 0, 'Eine Fähre ist ein Boot, das Menschen und Autos über einen Fluss bringt.'),
+    MC('Dua Lipa is a singer who ...', ['takes place in a museum or gallery.', 'has won a lot of music awards.', 'you make with fruit.', 'might or might not be true.'], 1, 'Dua Lipa ist eine Sängerin, die viele Musikpreise gewonnen hat.'),
+    MC('A legend is a traditional story which ...', ['takes place in a museum or gallery.', 'might or might not be true.', 'you make with fruit and vegetables.', 'gets the highest score.'], 1, 'Eine Legende ist eine überlieferte Geschichte, die wahr sein kann oder nicht.'),
+    MC('Reggae is a kind of music that ...', ['comes from Jamaica.', 'carries people across a river.', 'makes sure players follow the rules.', 'has won a lot of awards.'], 0, 'Reggae ist eine Musikrichtung, die aus Jamaika kommt.'),
+    MC('A smoothie is a drink that ...', ['you make with fruit and sometimes vegetables.', 'comes from Jamaica.', 'takes place in a gallery.', 'might or might not be true.'], 0, 'Ein Smoothie ist ein Getränk, das man aus Obst und manchmal Gemüse macht.'),
+    MC('Which pronoun do you NOT use for things?', ['which', 'that', 'who'], 2, 'who steht nur für Personen.'),
+    MC('Do you put a comma before who, which or that in a defining relative clause?', ['No, defining relative clauses have no comma.', 'Yes, always.', 'Yes, but only before which.', 'Only if the sentence is long.'], 0, 'Bestimmende Relativsätze sind notwendig für den Sinn, deshalb steht kein Komma.'),
+    MC('Das ist der Junge, der den Pokal gewonnen hat.', ['That is the boy who won the cup.', 'That is the boy which won the cup.', 'That is the boy what won the cup.', 'That is the boy he won the cup.'], 0, 'Junge ist eine Person, also who. Ein zusätzliches he wäre doppelt.'),
+    ORD('A hobby is something that gets you out of the house.', 'something that: Das Pronomen that steht direkt nach dem Bezugswort.', ['A hobby is something which gets you out of the house.']),
+    ORD('I know a girl who plays computer games all evening.', 'Bezugswort girl, dann who, dann das Verb.'),
+    ORD('The man who lives next door is a football manager.', 'Der Relativsatz steht direkt hinter dem Bezugswort man.')
+  ]
+},
+{
+  id: 'contact', no: '14', title: 'Contact clauses', de: 'Relativsätze ohne Relativpronomen',
+  rules: [
+    { h: 'Was ist ein contact clause?', p: 'Ein Relativsatz ohne Relativpronomen. Das Pronomen darf weggelassen werden, wenn es das Objekt im Relativsatz ist. Der Relativsatz schließt dann direkt an das Bezugswort an.',
+      ex: ['The team that you like is playing tonight.', 'The team *you like* is playing tonight.'] },
+    { h: 'So erkennst du, ob du weglassen darfst', p: 'Schau auf das Wort direkt nach dem Pronomen. Folgt ein Nomen oder ein Pronomen (you, we, Adele, my mum), dann ist das Relativpronomen das Objekt und darf wegfallen. Folgt ein Verb (lives, is, helped), dann ist das Relativpronomen das Subjekt und muss bleiben.',
+      ex: ['The song (that) *Adele sang* was a hit. (that darf wegfallen)', 'The man who *helped* us was a police officer. (who muss bleiben)'] },
+    { h: 'Unterschied zum Deutschen', p: 'Im Deutschen muss das Relativpronomen immer stehen: Das ist das Handy, das ich gekauft habe. Im Englischen sagst du ganz natürlich: That is the phone I bought.' }
+  ],
+  qs: [
+    MC('Can you leave out the pronoun? "The team that you like is playing tonight."', YN, 0, 'Nach that folgt you, also ein Pronomen. That ist Objekt und darf wegfallen: The team you like ...'),
+    MC('Can you leave out the pronoun? "The girl who lives next door is a doctor."', YN, 1, 'Nach who folgt das Verb lives. Who ist Subjekt und muss bleiben.'),
+    MC('Can you leave out the pronoun? "The song that Adele sang was a big hit."', YN, 0, 'Nach that folgt Adele (Subjekt). That ist Objekt und darf wegfallen.'),
+    MC('Can you leave out the pronoun? "The man who helped us was a police officer."', YN, 1, 'Nach who folgt das Verb helped, also ist who das Subjekt.'),
+    MC('Can you leave out the pronoun? "The film that is on TV starts at eight."', YN, 1, 'Nach that folgt das Verb is. That ist das Subjekt.'),
+    MC('Can you leave out the pronoun? "The book which I borrowed from Tom was great."', YN, 0, 'Nach which folgt I. Which ist Objekt und darf wegfallen.'),
+    MC('Can you leave out the pronoun? "The kids who play football in the park are my cousins."', YN, 1, 'Nach who folgt das Verb play. Who ist Subjekt.'),
+    TYP('Leave out the relative pronoun: The pizza that we ordered was cold.', ['The pizza we ordered was cold.'], 'We ist das neue Subjekt, deshalb darf that wegfallen.'),
+    TYP('Leave out the relative pronoun: The friends who I met on holiday live in Spain.', ['The friends I met on holiday live in Spain.'], 'Nach who folgt I, also darf who wegfallen.'),
+    TYP('Leave out the relative pronoun: The jacket which she bought is too big.', ['The jacket she bought is too big.'], 'Nach which folgt she.'),
+    TYP('Leave out the relative pronoun: The game that we watched yesterday was exciting.', ['The game we watched yesterday was exciting.'], 'Nach that folgt we.'),
+    ORD('The game we watched yesterday was exciting.', 'Contact clause: The game (that) we watched ...'),
+    ORD('The team you like is playing tonight.', 'Contact clause: The team (that) you like ...'),
+    MC('Which sentence is NOT correct?', ['The girl I met at the party is called Lisa.', 'The girl who I met at the party is called Lisa.', 'The girl lives next door is called Lisa.', 'The girl who lives next door is called Lisa.'], 2, 'In Satz 3 fehlt who. Hier ist das Pronomen Subjekt (who lives) und darf nicht fehlen.'),
+    MC('Why can you NOT leave out "who" in "The woman who lives upstairs is a nurse"?', ['Because who is the subject of the relative clause.', 'Because it is about a person.', 'Because the sentence is long.', 'Because the sentence is in the present.'], 0, 'Who ist das Subjekt von lives. Ein Subjekt darf nicht fehlen.'),
+    MC('Das ist das Handy, das ich gekauft habe. Which English sentence is a contact clause?', ['That is the phone I bought.', 'That is the phone which bought me.', 'That is the phone what I bought.', 'That is the phone I it bought.'], 0, 'That is the phone (that) I bought. Das Pronomen fällt weg, es steht kein zusätzliches it.'),
+    MC('In which language must the relative pronoun ALWAYS be used?', ['German', 'English', 'Both', 'Neither'], 0, 'Im Deutschen ist das Relativpronomen immer nötig, im Englischen nur, wenn es Subjekt ist.')
+  ]
+},
+{
+  id: 'cond1', no: '10', title: 'Conditional sentences 1', de: 'Bedingungssätze Typ 1',
+  rules: [
+    { h: 'Gebrauch', p: 'Typ 1 beschreibt eine Bedingung, die erfüllt werden kann, und deren wahrscheinliche Folge. Die Folge liegt in der Zukunft.',
+      ex: ['If you wait a moment, I\'ll show you.', 'If it rains tomorrow, we will stay at home.'] },
+    { h: 'Form', p: 'Im if-Satz steht das simple present, im Hauptsatz das will-future. Im if-Satz steht nie will.',
+      ex: ['*If* + simple present, *will* + Infinitiv', 'If she studies hard, she will pass the test.'] },
+    { h: 'Varianten im Hauptsatz', p: 'Im Hauptsatz können auch Modalverben (can, must, should, may) oder der Imperativ stehen.',
+      ex: ['If you feel ill, you should see a doctor.', 'If you see Tom, tell him to call me.'] },
+    { h: 'Komma', p: 'Steht der if-Satz am Anfang, folgt ein Komma. Steht er am Ende, steht keines.', ex: ['If you don\'t hurry, you will miss the bus.', 'You will miss the bus if you don\'t hurry.'] },
+    { h: 'if oder when', p: 'if verwendest du, wenn etwas möglich, aber nicht sicher ist. when verwendest du, wenn du sicher bist, dass es passiert.',
+      ex: ['Please call me *when* you arrive at the station. (Du kommst sicher an.)', 'Call me *if* you need help. (Vielleicht brauchst du Hilfe.)'] }
+  ],
+  qs: [
+    GAP('If it ___ (rain) tomorrow, we will stay at home.', ['rains'], 'Im if-Satz steht das simple present, 3. Person mit -s.'),
+    GAP('If you ___ (not / hurry), you will miss the bus.', ["don't hurry|do not hurry"], 'Verneinung im simple present mit do not.'),
+    GAP('If she studies hard, she ___ (pass) the test.', ['will pass'], 'Im Hauptsatz steht will plus Infinitiv.'),
+    GAP('We ___ (go) to the beach if the weather is nice.', ['will go'], 'Hauptsatz: will plus Infinitiv.'),
+    GAP('If you ___ (see) Tom, tell him to call me.', ['see'], 'If-Satz im simple present, danach Imperativ.'),
+    GAP('If you ___ (not / be) careful, you will hurt yourself.', ["aren't|are not"], 'Verneinung von be im simple present: are not.'),
+    GAP('I ___ (call) you if I need help.', ['will call'], 'will plus Infinitiv im Hauptsatz.'),
+    MC('Which sentence is correct?', ['If I will see him, I will tell him.', 'If I see him, I will tell him.', 'If I saw him, I will tell him.', 'If I see him, I tell him will.'], 1, 'Im if-Satz kein will, sondern das simple present.'),
+    MC('Mark will help us if he ___ time.', ['has', 'will have', 'had', 'would have'], 0, 'Im if-Satz steht simple present: has.'),
+    MC('Call me ___ you arrive at the station. (You are sure to arrive.)', ['when', 'if', 'unless', 'while'], 0, 'Bei sicheren Ereignissen verwendest du when.'),
+    MC('If you see Tom, ___', ['tell him to call me.', 'you told him to call me.', 'you would tell him to call me.', 'telling him to call me.'], 0, 'Im Hauptsatz von Typ 1 ist der Imperativ möglich.'),
+    MC('If you feel ill, you ___ see a doctor.', ['should', 'would', 'did', 'are'], 0, 'Im Hauptsatz sind Modalverben wie should möglich.'),
+    MC('Wenn es morgen regnet, bleiben wir zu Hause.', ['If it rains tomorrow, we will stay at home.', 'If it will rain tomorrow, we stay at home.', 'If it rained tomorrow, we would stay at home.', 'When it rains tomorrow, we stayed at home.'], 0, 'Typ 1: if plus simple present, dann will plus Infinitiv.'),
+    MC('Which sentence is punctuated correctly?', ['If you don\'t hurry, you will miss the bus.', 'If you don\'t hurry you, will miss the bus.', 'If, you don\'t hurry you will miss the bus.', 'If you don\'t hurry you will miss, the bus.'], 0, 'Nach einem vorangestellten if-Satz steht das Komma vor dem Hauptsatz.'),
+    ORD('If you don\'t study, you will fail the test.', 'if-Satz mit simple present, Hauptsatz mit will.'),
+    ORD('I will call you if I need help.', 'Steht der if-Satz hinten, entfällt das Komma.')
+  ]
+},
+{
+  id: 'cond2', no: '11', title: 'Conditional sentences 2', de: 'Bedingungssätze Typ 2',
+  rules: [
+    { h: 'Gebrauch', p: 'Typ 2 beschreibt eine Situation, die unwahrscheinlich oder nur vorgestellt ist. Im Deutschen entspricht das dem Konjunktiv (wäre, würde, hätte).',
+      ex: ['If I came from Liverpool, I\'d support them.', 'If I won a million pounds, I would buy a house.'] },
+    { h: 'Form', p: 'Im if-Satz steht das simple past, im Hauptsatz would plus Infinitiv. Im if-Satz steht nie would. Statt would sind auch could und might möglich.',
+      ex: ['*If* + simple past, *would* + Infinitiv', 'If I had more time, I could help you.'] },
+    { h: 'If I were', p: 'Bei be steht im if-Satz für alle Personen were. Besonders häufig ist der Ratschlag If I were you. Umgangssprachlich hört man auch was.',
+      ex: ['If I were you, I would talk to him.', 'If I were in London, I could visit the Tower.'] },
+    { h: 'Komma', p: 'Steht der if-Satz am Anfang, folgt ein Komma. Am Ende steht keines.', ex: ['If I had a dog, I would take it for a walk.', 'I would take it for a walk if I had a dog.'] }
+  ],
+  qs: [
+    GAP('If I ___ (have) more time, I would learn Spanish.', ['had'], 'simple past im if-Satz.'),
+    GAP('If she ___ (be) older, she could drive a car.', ['were|was'], 'Bei be steht were (umgangssprachlich auch was).'),
+    GAP('I ___ (buy) a new phone if I had more money.', ['would buy'], 'would plus Infinitiv im Hauptsatz.'),
+    GAP('What would you do if you ___ (see) a ghost?', ['saw'], 'simple past im if-Satz.'),
+    GAP('My sister would be happy if she ___ (get) a puppy.', ['got'], 'simple past im if-Satz.'),
+    GAP("If he ___ (not / be) so tired, he could play football with us.", ["weren't|wasn't|were not|was not"], 'Verneinte Form von be im simple past.'),
+    GAP('If we lived by the sea, we ___ (swim) every day.', ['would swim'], 'would plus Infinitiv.'),
+    MC('If I ___ you, I would talk to him.', ['am', 'were', 'would be', 'will be'], 1, 'If I were you ist die feste Wendung für Ratschläge.'),
+    MC('If I ___ from Liverpool, I would support Liverpool.', ['came', 'come', 'would come', 'will come'], 0, 'simple past im if-Satz.'),
+    MC('Which sentence is correct?', ['If I would have more time, I would help you.', 'If I had more time, I would help you.', 'If I have more time, I would help you.', 'If I had more time, I will help you.'], 1, 'Typ 2: if plus simple past, would plus Infinitiv. Kein would im if-Satz.'),
+    MC('Conditional sentences 2 are used for ...', ['unlikely or imaginary situations.', 'things that will probably happen.', 'things that happened yesterday.', 'plans for next week.'], 0, 'Typ 2 beschreibt unwahrscheinliche oder nur vorgestellte Situationen.'),
+    MC('Wenn ich du wäre, würde ich ihm helfen.', ['If I were you, I would help him.', 'If I will be you, I help him.', 'If I am you, I would help him.', 'If I would be you, I helped him.'], 0, 'Typ 2 mit were.'),
+    MC('If it ___ so cold, we could go swimming.', ["weren't", "isn't", "wouldn't be", "won't be"], 0, 'simple past von be, verneint: were not.'),
+    ORD('If I won a million pounds, I would buy a house.', 'if-Satz mit simple past, Hauptsatz mit would.'),
+    ORD("If I were you, I wouldn't do that.", 'Feste Wendung If I were you.', ["If I was you, I wouldn't do that."]),
+    ORD('If I had a dog, I would take it for a walk every day.', 'Typ 2 mit vorangestelltem if-Satz.')
+  ]
+},
+{
+  id: 'cond12', no: '12', title: 'Conditional sentences 1 and 2 contrasted', de: 'Bedingungssätze Typ 1 und 2 im Vergleich',
+  rules: [
+    { h: 'Der Vergleich', p: 'Mit Typ 1 sagst du, was wahrscheinlich passiert. Mit Typ 2 sagst du, was passieren würde, wenn die Situation anders wäre.',
+      ex: ['If I see him, I will tell him. (Typ 1, das kann gut passieren)', 'If I saw him, I would tell him. (Typ 2, eher unwahrscheinlich)'] },
+    { h: 'Wie du dich entscheidest', p: 'Frage dich: Ist die Bedingung gut möglich? Dann Typ 1. Ist sie unwahrscheinlich, erfunden oder gegen die Wirklichkeit? Dann Typ 2.' },
+    { h: 'Typische Fehler', p: 'Weder will noch would gehören in den if-Satz.',
+      ex: ['falsch: If I will have time, ...  richtig: If I have time, ...', 'falsch: If I would have time, ...  richtig: If I had time, ...'] }
+  ],
+  qs: [
+    MC('If I have time tomorrow, I ___ you.', ['will help', 'would help', 'helped', 'helps'], 0, 'Morgen Zeit zu haben ist realistisch. Typ 1: will plus Infinitiv.'),
+    MC('If I had wings, I ___ fly to school.', ['will', 'would', 'did', 'can'], 1, 'Flügel zu haben ist unmöglich. Typ 2: would.'),
+    MC('If the weather ___ nice tomorrow, we will go swimming.', ['is', 'was', 'would be', 'will be'], 0, 'Typ 1: simple present im if-Satz.'),
+    MC('If I ___ the lottery, I would travel the world.', ['won', 'win', 'will win', 'would win'], 0, 'Lottogewinn ist unwahrscheinlich. Typ 2: simple past.'),
+    MC('"If I were rich, I\'d buy an island." Which type is this?', ['Type 2, imaginary', 'Type 1, probable', 'Type 3', 'No conditional sentence'], 0, 'were und would zeigen Typ 2.'),
+    MC('Which sentence is WRONG?', ['If I will be late, I\'ll call you.', 'If I\'m late, I\'ll call you.', 'If I were late, I would call you.', 'I\'ll call you if I\'m late.'], 0, 'Im if-Satz steht kein will.'),
+    MC('Maybe I will see Anna tomorrow, maybe not. If I ___ her, I\'ll tell her.', ['see', 'saw', 'would see', 'will see'], 0, 'Es ist gut möglich: Typ 1.'),
+    MC('Which sentence is about an UNLIKELY situation?', ['If I met a famous actor, I would ask for a photo.', 'If it rains, I will take an umbrella.', 'If you need me, call me.', 'If we hurry, we will catch the train.'], 0, 'Nur der erste Satz benutzt Typ 2 für eine unwahrscheinliche Situation.'),
+    GAP('If I find your keys, I ___ (call) you.', ['will call'], 'Typ 1: will plus Infinitiv.'),
+    GAP('If I found a wallet in the street, I ___ (take) it to the police.', ['would take'], 'Typ 2: would plus Infinitiv.'),
+    GAP('If it ___ (be) sunny tomorrow, we ___ (play) outside.', ['is', 'will play'], 'Typ 1: is und will play.'),
+    GAP('If he ___ (come), I ___ (be) happy.', ['comes', 'will be'], 'Typ 1: comes und will be.'),
+    GAP('If I ___ (be) you, I ___ (not / do) that.', ['were|was', "wouldn't do|would not do"], 'Typ 2: were und would not do.'),
+    GAP('If we ___ (have) a garden, we ___ (get) a dog.', ['had', 'would get'], 'Typ 2: had und would get.'),
+    ORD('If it rains tomorrow, we will stay at home.', 'Typ 1.'),
+    ORD('If I had a dog, I would walk it every day.', 'Typ 2.')
+  ]
+}
+];
+
+/* ------------------------------------------------------------------ */
+/* Ansichten und Navigation                                            */
+/* ------------------------------------------------------------------ */
+const main = $('#main');
+let cleanup = null;
+function view(node) {
+  if (cleanup) { cleanup(); cleanup = null; }
+  main.replaceChildren(node);
+  window.scrollTo(0, 0);
+}
+const TABS = [['home', 'Start'], ['vocab', 'Vokabeln'], ['gram', 'Grammatik'], ['exam', 'Prüfung'], ['dict', 'Wörterbuch'], ['prog', 'Fortschritt']];
+const VIEWS = {};
+function go(name, arg) {
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === name));
+  VIEWS[name](arg);
+}
+TABS.forEach(t => $('#nav').append(h('button', { 'data-v': t[0], onclick: () => go(t[0]) }, t[1])));
+
+/* ------------------------------------------------------------------ */
+/* Aufgaben-Renderer                                                   */
+/* ------------------------------------------------------------------ */
+const R = {};
+
+R.mc = (it, stage, api) => {
+  stage.append(h('div', { class: 'label' }, it.label), h('div', { class: 'prompt sm' }, it.prompt));
+  const opts = shuffle(it.opts);
+  const wrap = h('div', { class: 'choices' });
+  const btns = opts.map(o => h('button', { class: 'choice', onclick: () => {
+    btns.forEach((b, i) => { b.disabled = true; if (opts[i].ok) b.classList.add('right'); });
+    const ok = o.ok; if (!ok) btns[opts.indexOf(o)].classList.add('wrong');
+    api.submit({ ok, expected: it.expected, note: it.x });
+  } }, o.t));
+  wrap.append(...btns); stage.append(wrap);
+  api.keys = e => { const n = parseInt(e.key, 10); if (n >= 1 && n <= btns.length && !btns[n - 1].disabled) btns[n - 1].click(); };
+};
+
+R.type = (it, stage, api) => {
+  stage.append(h('div', { class: 'label' }, it.label));
+  const p = h('div', { class: 'prompt' + (it.small ? ' sm' : '') }, typeof it.prompt === 'function' ? it.prompt() : it.prompt);
+  stage.append(p);
+  if (it.speak) stage.append(h('div', { style: 'margin:-6px 0 12px' }, h('button', { class: 'btn small', onclick: () => speak(it.speak) }, 'Anhören')));
+  const inp = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Antwort' });
+  stage.append(inp); setTimeout(() => inp.focus(), 30);
+  api.setCheck(() => {
+    const v = inp.value.trim(); if (!v) return;
+    const r = it.match(v); inp.disabled = true;
+    api.submit({ ok: r.ok, near: r.near, expected: it.expected, note: it.x, extra: it.extra });
+  });
+};
+
+R.gap = (it, stage, api) => {
+  stage.append(h('div', { class: 'label' }, it.label));
+  const parts = it.prompt.split('___'); const inputs = [];
+  const p = h('div', { class: 'prompt sm' });
+  parts.forEach((s, i) => {
+    p.append(s);
+    if (i < parts.length - 1) {
+      const inp = h('input', { type: 'text', class: 'gap', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Lücke ' + (i + 1) });
+      inputs.push(inp); p.append(inp);
+    }
+  });
+  stage.append(p); setTimeout(() => inputs[0] && inputs[0].focus(), 30);
+  api.setCheck(() => {
+    if (inputs.some(i => !i.value.trim())) { api.hint('Bitte fülle alle Lücken aus.'); return; }
+    let all = true;
+    inputs.forEach((inp, i) => {
+      const ok = it.blanks[i].some(a => norm(a) === norm(inp.value));
+      inp.classList.add(ok ? 'ok' : 'no'); inp.disabled = true; if (!ok) all = false;
+    });
+    let k = 0; const full = it.prompt.replace(/___/g, () => it.blanks[k++][0]);
+    api.submit({ ok: all, expected: full, note: it.x });
+  });
+};
+
+R.ord = (it, stage, api) => {
+  stage.append(h('div', { class: 'label' }, it.label), h('div', { class: 'prompt sm' }, 'Tippe die Wörter in der richtigen Reihenfolge an.'));
+  const words = it.target.split(' '); const idx = words.map((w, i) => i);
+  let order; do { order = shuffle(idx); } while (words.length > 1 && order.join() === idx.join());
+  const picked = [];
+  const line = h('div', { class: 'line', 'aria-label': 'Dein Satz' }), bank = h('div', { class: 'bank' });
+  let locked = false;
+  function draw() {
+    line.replaceChildren(...picked.map(i => h('button', { class: 'tok', disabled: locked, onclick: () => { picked.splice(picked.indexOf(i), 1); draw(); } }, words[i])));
+    bank.replaceChildren(...order.map(i => h('button', { class: 'tok', disabled: locked || picked.includes(i), onclick: () => { picked.push(i); draw(); } }, words[i])));
+  }
+  draw(); stage.append(line, bank);
+  api.setCheck(() => {
+    if (picked.length < words.length) { api.hint('Bitte verwende alle Wörter.'); return; }
+    const s = norm(picked.map(i => words[i]).join(' '));
+    const ok = [it.target].concat(it.alts || []).some(a => norm(a) === s);
+    locked = true; draw();
+    api.submit({ ok, expected: it.target, note: it.x });
+  });
+};
+
+R.card = (it, stage, api) => {
+  stage.append(h('div', { class: 'label' }, 'Karteikarte, tippe zum Umdrehen'));
+  const front = h('div', { class: 'big' }, it.front);
+  const flash = h('div', { class: 'flash', role: 'button', tabindex: '0' }, front);
+  let flipped = false;
+  const rate = h('div', { class: 'rate' });
+  function flip() {
+    if (flipped) return; flipped = true;
+    flash.replaceChildren(h('div', { class: 'sub' }, it.front), h('div', { class: 'big' }, it.back), it.ex ? h('div', { class: 'sub' }, exNode(it.ex)) : null);
+    rate.append(
+      h('button', { class: 'btn danger', onclick: () => api.submit({ ok: false, skip: true }) }, 'Nicht gewusst (1)'),
+      h('button', { class: 'btn primary', onclick: () => api.submit({ ok: true, skip: true }) }, 'Gewusst (2)'));
+  }
+  flash.addEventListener('click', flip);
+  flash.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
+  stage.append(flash, rate, h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn small', onclick: () => speak(it.speak) }, 'Anhören')));
+  api.keys = e => {
+    if (e.key === ' ' && !flipped) { e.preventDefault(); flip(); }
+    else if (flipped && e.key === '1') api.submit({ ok: false, skip: true });
+    else if (flipped && e.key === '2') api.submit({ ok: true, skip: true });
+  };
+  flash.focus();
+};
+
+/* ------------------------------------------------------------------ */
+/* Session-Ablauf                                                      */
+/* ------------------------------------------------------------------ */
+function runSession(o) {
+  const items = o.items.map(i => Object.assign({}, i));
+  const queue = items.slice(); const total = items.length;
+  let pos = 0, good = 0; const wrong = [];
+  let state = 'ask', checkFn = null, keys = null;
+  const title = h('span', { class: 't' }, o.title), count = h('span', { class: 'mut' });
+  const fill = h('i'); const bar = h('div', { class: 'bar' }, fill);
+  const stage = h('div'), fb = h('div'), hint = h('div', { class: 'hint', 'aria-live': 'polite' });
+  const primary = h('button', { class: 'btn primary' }, 'Prüfen');
+  const exit = h('button', { class: 'btn small', onclick: () => { if (confirm('Übung abbrechen?')) o.back(); } }, 'Abbrechen');
+  const actions = h('div', { class: 'row', style: 'margin-top:16px' }, primary);
+  const card = h('div', { class: 'card' }, stage, hint, fb, actions);
+  view(h('div', null, h('div', { class: 'sesshead' }, title, bar, count, exit), card));
+
+  function onKey(e) {
+    if (e.target && e.target.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (state === 'done') next(); else if (checkFn) checkFn();
+      return;
+    }
+    if (state === 'ask' && keys && !(e.target && e.target.tagName === 'INPUT')) keys(e);
+  }
+  document.addEventListener('keydown', onKey);
+  cleanup = () => document.removeEventListener('keydown', onKey);
+
+  primary.addEventListener('click', () => { if (state === 'done') next(); else if (checkFn) checkFn(); });
+
+  const api = {
+    set keys(f) { keys = f; },
+    setCheck(f) { checkFn = () => { hint.textContent = ''; f(); }; primary.hidden = false; },
+    hint(t) { hint.textContent = t; },
+    submit(res) {
+      if (state === 'done') return;
+      state = 'done'; checkFn = null; hint.textContent = '';
+      const it = queue[pos];
+      if (!it.retry) {
+        o.record(it, res.ok);
+        if (res.ok) good++; else { wrong.push(it); queue.push(Object.assign({}, it, { retry: true })); }
+      }
+      if (res.skip) { next(); return; }
+      const cls = res.ok ? 'ok' : (res.near ? 'near' : 'no');
+      const head = res.ok ? 'Richtig' : (res.near ? 'Fast richtig, achte auf die Schreibweise' : 'Nicht richtig');
+      fb.replaceChildren(h('div', { class: 'fb ' + cls },
+        h('b', { class: 'h' }, head),
+        !res.ok && res.expected ? h('div', null, 'Richtig: ', h('b', null, res.expected)) : null,
+        res.note ? h('div', { class: 'mut' }, res.note) : null,
+        res.extra ? h('div', { class: 'ex' }, exNode(res.extra)) : null));
+      primary.textContent = 'Weiter'; primary.hidden = false; primary.focus();
+    }
+  };
+
+  function show() {
+    if (pos >= queue.length) { finish(); return; }
+    state = 'ask'; checkFn = null; keys = null;
+    stage.replaceChildren(); fb.replaceChildren(); hint.textContent = '';
+    primary.textContent = 'Prüfen'; primary.hidden = true;
+    const it = queue[pos];
+    count.textContent = Math.min(pos + 1, queue.length) + ' / ' + queue.length;
+    fill.style.width = (pos / queue.length * 100) + '%';
+    R[it.type](it, stage, api);
+  }
+  function next() { pos++; show(); }
+  function finish() {
+    cleanup && cleanup(); cleanup = null;
+    const pct = Math.round(good / total * 100);
+    hist.push({ t: Date.now(), title: o.title, ok: good, total });
+    while (hist.length > 40) hist.shift(); store.save('ev.hist', hist);
+    const msg = pct >= 90 ? 'Sehr stark.' : pct >= 70 ? 'Gut, du bist auf dem richtigen Weg.' : pct >= 50 ? 'Das geht noch besser. Wiederhole die falschen Aufgaben.' : 'Noch Übungsbedarf. Schau dir die Erklärung nochmal an.';
+    const node = h('div', { class: 'card' },
+      h('h2', null, 'Ergebnis: ' + o.title),
+      h('div', { class: 'big-score' }, good + ' / ' + total),
+      h('p', { class: 'mut' }, pct + ' Prozent beim ersten Versuch. ' + msg),
+      wrong.length ? h('div', null, h('h3', null, 'Das solltest du wiederholen'),
+        h('table', { class: 'list' }, wrong.map(w => h('tr', null, h('td', null, w.sum || w.prompt || w.front))))) : null,
+      h('div', { class: 'row', style: 'margin-top:16px' },
+        wrong.length ? h('button', { class: 'btn primary', onclick: () => runSession(Object.assign({}, o, { title: o.title + ' (Wiederholung)', items: wrong })) }, 'Falsche wiederholen') : null,
+        o.again ? h('button', { class: 'btn', onclick: o.again }, 'Neue Runde') : null,
+        h('button', { class: 'btn', onclick: o.back }, 'Zurück')));
+    view(node);
+  }
+  show();
+}
+
+/* ------------------------------------------------------------------ */
+/* Aufgaben aus Daten bauen                                            */
+/* ------------------------------------------------------------------ */
+const hasCloze = e => /\*.+?\*/.test(e.ex || '');
+const clozeTarget = e => (e.ex.match(/\*(.+?)\*/) || [])[1];
+const deShort = e => deAlts(e.de).slice(0, 2).join(', ');
+function enAnswers(e) {
+  const mine = deAlts(e.de).map(stripDe);
+  return VOCAB.filter(x => deAlts(x.de).some(a => mine.includes(stripDe(a)))).map(x => x.en);
+}
+function mkV(e, m) {
+  const base = { kind: 'v', id: e.id, e };
+  if (m === 'card' || m === 'cardde') {
+    return Object.assign(base, { type: 'card', front: m === 'card' ? e.en : e.de, back: m === 'card' ? e.de : e.en, ex: e.ex, speak: e.en, sum: e.en + ' = ' + e.de });
+  }
+  if (m === 'en2de') {
+    return Object.assign(base, { type: 'type', label: 'Übersetze ins Deutsche', prompt: e.en, speak: e.en, expected: e.de, extra: e.ex, sum: e.en + ' = ' + e.de,
+      match: v => ({ ok: deAlts(e.de).some(a => stripDe(a) === stripDe(v)) && stripDe(v) !== '' }) });
+  }
+  if (m === 'de2en') {
+    const acc = enAnswers(e).map(stripEn);
+    return Object.assign(base, { type: 'type', label: 'Übersetze ins Englische', prompt: e.de, expected: e.en, extra: e.ex, sum: e.de + ' = ' + e.en,
+      match: v => { const n = stripEn(v); return { ok: acc.includes(n), near: !acc.includes(n) && n.length > 3 && acc.some(a => lev(a, n) <= 1) }; } });
+  }
+  if (m === 'cloze') {
+    const t = clozeTarget(e);
+    return Object.assign(base, { type: 'type', label: 'Setze das fehlende Wort ein', small: true, prompt: () => h('span', null, exNode(e.ex, true), h('div', { class: 'mut', style: 'font-size:15px;font-weight:400;margin-top:6px' }, 'Hinweis: ' + deShort(e))),
+      expected: t, extra: e.ex, sum: plain(e.ex),
+      match: v => { const ok = norm(v) === norm(t); return { ok, near: !ok && norm(v).length > 3 && lev(norm(v), norm(t)) <= 1 }; } });
+  }
+  /* Multiple Choice: mc = Englisch nach Deutsch, mc2 = Deutsch nach Englisch */
+  const toDe = m === 'mc';
+  const verb = e.en.startsWith('to ');
+  let pool = shuffle(VOCAB.filter(x => x.id !== e.id && x.en.startsWith('to ') === verb && !deAlts(x.de).some(a => deAlts(e.de).some(b => stripDe(a) === stripDe(b)))));
+  if (pool.length < 3) pool = shuffle(VOCAB.filter(x => x.id !== e.id));
+  const opts = [{ t: toDe ? deShort(e) : e.en, ok: true }].concat(pool.slice(0, 3).map(x => ({ t: toDe ? deShort(x) : x.en, ok: false })));
+  return Object.assign(base, { type: 'mc', label: toDe ? 'Was bedeutet das auf Deutsch?' : 'Wie heißt das auf Englisch?', prompt: toDe ? e.en : deShort(e), opts, expected: opts[0].t, x: e.ex ? plain(e.ex) : '', sum: e.en + ' = ' + e.de });
+}
+function vocabItems(entries, mode) {
+  return entries.map(e => {
+    let m = mode;
+    if (m === 'mix') { const p = ['en2de', 'de2en', 'mc', 'mc2']; if (hasCloze(e)) p.push('cloze'); m = p[rnd(p.length)]; }
+    if (m === 'cloze' && !hasCloze(e)) m = 'en2de';
+    return mkV(e, m);
+  });
+}
+function pickWords(list, n) {
+  return list.map(e => ({ e, s: getBox(e.id) + Math.random() * 1.6 })).sort((a, b) => a.s - b.s).slice(0, n).map(x => x.e);
+}
+function gItem(topic, q, i) {
+  const base = { kind: 'g', gid: topic.id + ':' + i, topic: topic.id };
+  if (q.t === 'mc') return Object.assign(base, { type: 'mc', label: 'Wähle die richtige Antwort', prompt: q.q, opts: q.o.map((t, j) => ({ t, ok: j === q.a })), expected: q.o[q.a], x: q.x, sum: q.q + ' = ' + q.o[q.a] });
+  if (q.t === 'gap') { let k = 0; const full = q.q.replace(/___/g, () => q.b[k++].split('|')[0]);
+    return Object.assign(base, { type: 'gap', label: 'Setze die richtige Form ein', prompt: q.q, blanks: q.b.map(s => s.split('|')), x: q.x, sum: full }); }
+  if (q.t === 'ord') return Object.assign(base, { type: 'ord', label: 'Satzbau', target: q.s, alts: q.alts, x: q.x, sum: q.s });
+  return Object.assign(base, { type: 'type', label: 'Schreibe den ganzen Satz', small: true, prompt: q.q, expected: q.ans[0], x: q.x, sum: q.ans[0],
+    match: v => ({ ok: q.ans.some(a => norm(a) === norm(v)) }) });
+}
+const allGItems = () => GRAM.flatMap(t => t.qs.map((q, i) => gItem(t, q, i)));
+
+/* ------------------------------------------------------------------ */
+/* Start                                                               */
+/* ------------------------------------------------------------------ */
+VIEWS.home = () => {
+  const mastered = VOCAB.filter(e => getBox(e.id) >= 4).length;
+  const due = VOCAB.filter(e => getBox(e.id) <= 1).length;
+  let gok = 0, gall = 0; Object.values(gstat).forEach(r => { gok += r.ok; gall += r.ok + r.no; });
+  const gq = GRAM.reduce((s, t) => s + t.qs.length, 0);
+  view(h('div', null,
+    h('div', { class: 'card' },
+      h('h2', null, 'Willkommen'),
+      h('p', { class: 'mut' }, 'Lerne die Vokabeln aus Unit 2 und Unit 3 und übe die Grammatik zu Relativsätzen, Contact clauses und den Bedingungssätzen. Die Vokabeln wandern in Stufen: was du weißt, kommt seltener, was du nicht weißt, öfter.'),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn primary', onclick: () => quickStart() }, 'Schnellstart: 10 Wörter'),
+        h('button', { class: 'btn', onclick: () => go('vocab') }, 'Vokabeln einstellen'),
+        h('button', { class: 'btn', onclick: () => go('gram') }, 'Grammatik'))),
+    h('div', { class: 'grid g3', style: 'margin-bottom:16px' },
+      tile(VOCAB.length, 'Vokabeln insgesamt'),
+      tile(mastered, 'sicher gelernt (Stufe 4 oder höher)'),
+      tile(due, 'noch neu oder unsicher'),
+      tile(gq, 'Grammatikfragen'),
+      tile(gall ? Math.round(gok / gall * 100) + ' %' : '-', 'Trefferquote Grammatik')),
+    h('div', { class: 'card' }, h('h3', null, 'Tipps zum Lernen'),
+      h('ul', { class: 'mut', style: 'margin:0;padding-left:20px' },
+        h('li', null, 'Mehrmals kurz üben ist besser als einmal lange. Zehn Wörter pro Runde reichen.'),
+        h('li', null, 'Sprich die Wörter laut mit. Über den Knopf Anhören hörst du die britische Aussprache.'),
+        h('li', null, 'Lies bei jedem Fehler den Beispielsatz. Du merkst dir das Wort im Zusammenhang leichter.'),
+        h('li', null, 'Bei den Bedingungssätzen zuerst die Erklärung lesen, danach die Übungen machen.')))));
+  function tile(n, l) { return h('div', { class: 'tile' }, h('div', { class: 'n' }, String(n)), h('div', { class: 'l' }, l)); }
+  function quickStart() {
+    const ws = pickWords(VOCAB, 10);
+    runSession({ title: 'Schnellstart', items: vocabItems(ws, 'mix'), record: recordItem, back: () => go('home'), again: quickStart });
+  }
+};
+
+/* ------------------------------------------------------------------ */
+/* Vokabeln                                                            */
+/* ------------------------------------------------------------------ */
+VIEWS.vocab = () => {
+  const secKeys = Object.keys(SECS).filter(k => VOCAB.some(e => e.sec === k));
+  const checks = secKeys.map(k => h('input', { type: 'checkbox', checked: true, value: k }));
+  const modeDefs = [
+    ['mix', 'Gemischt (empfohlen)', 'Abwechselnd tippen, auswählen und Lückensätze'],
+    ['card', 'Karteikarten, Englisch zuerst', 'Umdrehen und selbst bewerten'],
+    ['cardde', 'Karteikarten, Deutsch zuerst', 'Umdrehen und selbst bewerten'],
+    ['en2de', 'Englisch nach Deutsch tippen', 'Du schreibst die deutsche Übersetzung'],
+    ['de2en', 'Deutsch nach Englisch tippen', 'Du schreibst das englische Wort (Rechtschreibung zählt)'],
+    ['mc', 'Multiple Choice', 'Vier Antworten zur Auswahl'],
+    ['cloze', 'Lückensätze', 'Das fehlende Wort im Beispielsatz einsetzen']
+  ];
+  const modes = modeDefs.map((m, i) => h('input', { type: 'radio', name: 'mode', value: m[0], checked: i === 0 }));
+  const count = h('select', null, ['10', '20', '30', 'alle'].map(v => h('option', { value: v }, v === 'alle' ? 'Alle ausgewählten' : v + ' Wörter')));
+  const weak = h('input', { type: 'checkbox' });
+  const msg = h('div', { class: 'hint' });
+  const start = () => {
+    const secs = checks.filter(c => c.checked).map(c => c.value);
+    let list = VOCAB.filter(e => secs.includes(e.sec));
+    if (weak.checked) list = list.filter(e => getBox(e.id) < 4);
+    if (!list.length) { msg.textContent = 'Keine passenden Wörter. Wähle einen Abschnitt oder schalte "nur unsichere" aus.'; return; }
+    const n = count.value === 'alle' ? list.length : parseInt(count.value, 10);
+    const mode = modes.find(m => m.checked).value;
+    const ws = pickWords(list, n);
+    runSession({ title: 'Vokabeln', items: vocabItems(ws, mode), record: recordItem, back: () => go('vocab'), again: start });
+  };
+  view(h('div', { class: 'card' },
+    h('h2', null, 'Vokabeln üben'),
+    h('fieldset', null, h('legend', null, 'Abschnitte'), secKeys.map((k, i) =>
+      h('label', { class: 'opt' }, checks[i], h('span', null, SECS[k], ' ', h('span', { class: 'mut' }, '(' + VOCAB.filter(e => e.sec === k).length + ' Wörter)'))))),
+    h('fieldset', null, h('legend', null, 'Übungsart'), modeDefs.map((m, i) =>
+      h('label', { class: 'opt' }, modes[i], h('span', null, m[1], h('br'), h('span', { class: 'mut' }, m[2]))))),
+    h('fieldset', null, h('legend', null, 'Umfang'), h('div', { class: 'row' }, count,
+      h('label', { class: 'opt' }, weak, h('span', null, 'nur unsichere Wörter (unter Stufe 4)')))),
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: start }, 'Starten'), msg)));
+};
+
+/* ------------------------------------------------------------------ */
+/* Grammatik                                                           */
+/* ------------------------------------------------------------------ */
+function topicStats(t) {
+  let ok = 0, no = 0, seen = 0;
+  t.qs.forEach((q, i) => { const r = gstat[t.id + ':' + i]; if (r) { ok += r.ok; no += r.no; seen++; } });
+  return { ok, no, seen, rate: ok + no ? Math.round(ok / (ok + no) * 100) : null };
+}
+VIEWS.gram = id => {
+  if (id) return topicView(GRAM.find(t => t.id === id));
+  view(h('div', null,
+    h('div', { class: 'card' }, h('h2', null, 'Grammatik'), h('p', { class: 'mut' }, 'Wähle ein Thema. Lies zuerst die Erklärung, dann folgen die Übungen.')),
+    h('div', { class: 'grid g2' }, GRAM.map(t => {
+      const s = topicStats(t);
+      return h('button', { class: 'card topic', onclick: () => go('gram', t.id) },
+        h('span', { class: 'tag' }, 'Grammar ' + t.no), h('h3', { style: 'margin-top:8px' }, t.title),
+        h('div', { class: 'mut' }, t.de),
+        h('div', { class: 'mut', style: 'margin-top:8px;font-size:14px' }, t.qs.length + ' Fragen' + (s.rate != null ? ', Trefferquote ' + s.rate + ' %' : ', noch nicht geübt')));
+    }))));
+};
+function topicView(t) {
+  const items = () => t.qs.map((q, i) => gItem(t, q, i));
+  const startAll = () => runSession({ title: 'Grammar ' + t.no, items: shuffle(items()), record: recordItem, back: () => go('gram', t.id), again: startAll });
+  const startWeak = () => {
+    const w = items().filter(it => { const r = gstat[it.gid]; return !r || r.no > r.ok || r.ok === 0; });
+    if (!w.length) { alert('Alle Fragen sind schon sicher. Starte die komplette Übung.'); return; }
+    runSession({ title: 'Grammar ' + t.no + ' (schwache Fragen)', items: shuffle(w), record: recordItem, back: () => go('gram', t.id) });
+  };
+  view(h('div', null,
+    h('div', { class: 'row', style: 'margin-bottom:12px' }, h('button', { class: 'btn small', onclick: () => go('gram') }, 'Alle Themen')),
+    h('div', { class: 'card' },
+      h('span', { class: 'tag' }, 'Grammar ' + t.no), h('h2', { style: 'margin-top:8px' }, t.title), h('p', { class: 'mut' }, t.de),
+      t.rules.map(r => h('div', { class: 'rule' }, h('h3', null, r.h), h('p', null, r.p),
+        r.ex ? h('ul', null, r.ex.map(x => h('li', null, exNode(x)))) : null)),
+      h('div', { class: 'row', style: 'margin-top:18px' },
+        h('button', { class: 'btn primary', onclick: startAll }, 'Übungen starten (' + t.qs.length + ' Fragen)'),
+        h('button', { class: 'btn', onclick: startWeak }, 'Nur schwache Fragen')))));
+}
+
+/* ------------------------------------------------------------------ */
+/* Prüfung                                                             */
+/* ------------------------------------------------------------------ */
+function grade(p) { return p >= 92 ? 1 : p >= 81 ? 2 : p >= 67 ? 3 : p >= 50 ? 4 : p >= 30 ? 5 : 6; }
+VIEWS.exam = () => {
+  const start = () => {
+    const vs = vocabItems(shuffle(VOCAB).slice(0, 12), 'mix').map(it => it.type === 'card' ? mkV(it.e, 'en2de') : it);
+    const gs = shuffle(allGItems()).slice(0, 18);
+    const items = shuffle(vs.concat(gs));
+    runSession({ title: 'Prüfung', items, record: recordItem, back: () => go('exam'), again: start });
+  };
+  view(h('div', { class: 'card' },
+    h('h2', null, 'Prüfung'),
+    h('p', { class: 'mut' }, 'Zwölf zufällige Vokabeln und achtzehn zufällige Grammatikfragen aus allen Themen, gemischt. Falsche Aufgaben kommen am Ende noch einmal, zählen aber nicht für die Wertung.'),
+    h('p', null, 'Notenschlüssel: ab 92 Prozent Note 1, ab 81 Note 2, ab 67 Note 3, ab 50 Note 4, ab 30 Note 5.'),
+    h('button', { class: 'btn primary', onclick: start }, 'Prüfung starten'),
+    h('div', { style: 'margin-top:16px' }, hist.filter(x => x.title === 'Prüfung').slice(-5).reverse().map(x =>
+      h('div', { class: 'mut' }, new Date(x.t).toLocaleDateString('de-DE') + ': ' + x.ok + ' von ' + x.total + ', Note ' + grade(x.ok / x.total * 100))))));
+};
+
+/* ------------------------------------------------------------------ */
+/* Wörterbuch                                                          */
+/* ------------------------------------------------------------------ */
+VIEWS.dict = () => {
+  const q = h('input', { type: 'text', placeholder: 'Suchen (Englisch oder Deutsch)', 'aria-label': 'Suche' });
+  const sec = h('select', null, h('option', { value: '' }, 'Alle Abschnitte'), Object.keys(SECS).filter(k => VOCAB.some(e => e.sec === k)).map(k => h('option', { value: k }, SECS[k])));
+  const body = h('tbody');
+  const dots = id => { const b = getBox(id); return h('span', { class: 'dots', title: 'Stufe ' + b + ' von 5' }, [1, 2, 3, 4, 5].map(i => h('i', { class: i <= b ? 'f' : '' }))); };
+  function draw() {
+    const s = q.value.trim().toLowerCase();
+    const list = VOCAB.filter(e => (!sec.value || e.sec === sec.value) && (!s || e.en.toLowerCase().includes(s) || e.de.toLowerCase().includes(s)));
+    body.replaceChildren(...list.map(e => h('tr', null,
+      h('td', null, h('b', null, e.en), ' ', h('button', { class: 'btn small', onclick: () => speak(e.en), 'aria-label': 'Anhören ' + e.en }, 'Anhören')),
+      h('td', null, e.de, e.ex ? h('div', { class: 'mut', style: 'font-style:italic;font-size:14px' }, exNode(e.ex)) : null),
+      h('td', null, dots(e.id), e.custom ? h('div', null, h('button', { class: 'btn small danger', onclick: () => { custom.splice(e.ci, 1); store.save('ev.custom', custom); buildVocab(); go('dict'); } }, 'Löschen')) : null))));
+    if (!list.length) body.append(h('tr', null, h('td', { colspan: '3', class: 'mut' }, 'Nichts gefunden.')));
+  }
+  q.addEventListener('input', draw); sec.addEventListener('change', draw);
+  const nEn = h('input', { type: 'text', placeholder: 'Englisch, z. B. to borrow', 'aria-label': 'Englisches Wort' });
+  const nDe = h('input', { type: 'text', placeholder: 'Deutsch, z. B. ausleihen', 'aria-label': 'Deutsche Übersetzung' });
+  const nEx = h('input', { type: 'text', placeholder: 'Beispielsatz, Zielwort in *Sternchen*', 'aria-label': 'Beispielsatz' });
+  const nMsg = h('span', { class: 'hint' });
+  function add() {
+    const en = nEn.value.trim(), de = nDe.value.trim();
+    if (!en || !de) { nMsg.textContent = 'Englisch und Deutsch sind nötig.'; return; }
+    if (VOCAB.some(e => e.en.toLowerCase() === en.toLowerCase())) { nMsg.textContent = 'Das Wort gibt es schon.'; return; }
+    custom.push({ en, de, ex: nEx.value.trim() }); store.save('ev.custom', custom); buildVocab(); go('dict');
+  }
+  view(h('div', null,
+    h('div', { class: 'card' }, h('h2', null, 'Wörterbuch'),
+      h('div', { class: 'row', style: 'margin-bottom:10px' }, h('div', { class: 'sp' }, q), sec),
+      h('div', { style: 'overflow-x:auto' }, h('table', { class: 'list' }, h('thead', null, h('tr', null, h('th', null, 'Englisch'), h('th', null, 'Deutsch und Beispiel'), h('th', null, 'Stufe'))), body))),
+    h('div', { class: 'card' }, h('h3', null, 'Eigenes Wort hinzufügen'),
+      h('p', { class: 'mut' }, 'Neue Wörter erscheinen im Abschnitt "Eigene Wörter" und sind in allen Übungen dabei. Mehrere deutsche Bedeutungen trennst du mit Komma.'),
+      h('div', { class: 'grid g3' }, nEn, nDe, nEx),
+      h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn primary', onclick: add }, 'Hinzufügen'), nMsg))));
+  draw();
+};
+
+/* ------------------------------------------------------------------ */
+/* Fortschritt                                                         */
+/* ------------------------------------------------------------------ */
+VIEWS.prog = () => {
+  const bars = (label, pct, txt) => h('div', { class: 'r' }, h('span', null, label), h('div', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' })), h('span', { class: 'mut' }, txt));
+  const secs = Object.keys(SECS).filter(k => VOCAB.some(e => e.sec === k));
+  view(h('div', null,
+    h('div', { class: 'card bars' }, h('h2', null, 'Vokabeln'),
+      h('p', { class: 'mut' }, 'Anteil der Wörter ab Stufe 4 (sicher gelernt).'),
+      secs.map(k => { const l = VOCAB.filter(e => e.sec === k); const m = l.filter(e => getBox(e.id) >= 4).length; return bars(SECS[k], Math.round(m / l.length * 100), m + ' / ' + l.length); })),
+    h('div', { class: 'card bars' }, h('h2', null, 'Grammatik'),
+      GRAM.map(t => { const s = topicStats(t); return bars('Grammar ' + t.no, s.rate || 0, s.rate == null ? '-' : s.rate + ' %'); })),
+    h('div', { class: 'card' }, h('h2', null, 'Letzte Übungen'),
+      hist.length ? h('table', { class: 'list' }, hist.slice(-10).reverse().map(x =>
+        h('tr', null, h('td', null, new Date(x.t).toLocaleDateString('de-DE')), h('td', null, x.title), h('td', null, x.ok + ' / ' + x.total)))) : h('p', { class: 'mut' }, 'Noch nichts geübt.')),
+    h('div', { class: 'card' }, h('h3', null, 'Zurücksetzen'),
+      h('p', { class: 'mut' }, 'Löscht Lernstufen, Statistik und Verlauf. Eigene Wörter bleiben erhalten.'),
+      h('button', { class: 'btn danger', onclick: () => {
+        if (!confirm('Wirklich den gesamten Lernfortschritt löschen?')) return;
+        Object.keys(box).forEach(k => delete box[k]); Object.keys(gstat).forEach(k => delete gstat[k]); hist.length = 0;
+        store.save('ev.box', box); store.save('ev.gram', gstat); store.save('ev.hist', hist); go('prog');
+      } }, 'Fortschritt löschen'))));
+};
+
+buildVocab();
+go('home');
+})();
+</script>
+</body>
+</html>
