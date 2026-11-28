@@ -19,7 +19,9 @@
     --shadow:none;
   }
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,.flash,.choice,.tok{touch-action:manipulation}
+@media (pointer:coarse){.btn,.choice,.tok,nav button{min-height:46px}.btn.small{min-height:40px}input[type=text]{font-size:18px}}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
