@@ -784,13 +784,132 @@ function pickWords(list, n) {
 }
 function gItem(topic, q, i) {
   const base = { kind: 'g', gid: topic.id + ':' + i, topic: topic.id };
-  if (q.t === 'mc') return Object.assign(base, { type: 'mc', label: 'Wähle die richtige Antwort', prompt: q.q, opts: q.o.map((t, j) => ({ t, ok: j === q.a })), expected: q.o[q.a], x: q.x, sum: q.q + ' = ' + q.o[q.a] });
+  if (q.t === 'mc') return Object.assign(base, { type: 'mc', label: q.lab || 'Wähle die richtige Antwort', prompt: q.q, opts: q.o.map((t, j) => ({ t, ok: j === q.a })), expected: q.o[q.a], x: q.x, sum: q.q + ' = ' + q.o[q.a] });
   if (q.t === 'gap') { let k = 0; const full = q.q.replace(/___/g, () => q.b[k++].split('|')[0]);
-    return Object.assign(base, { type: 'gap', label: 'Setze die richtige Form ein', prompt: q.q, blanks: q.b.map(s => s.split('|')), x: q.x, sum: full }); }
+    return Object.assign(base, { type: 'gap', label: q.lab || 'Setze die richtige Form ein', prompt: q.q, blanks: q.b.map(s => s.split('|')), x: q.x, sum: full }); }
   if (q.t === 'ord') return Object.assign(base, { type: 'ord', label: 'Satzbau', target: q.s, alts: q.alts, x: q.x, sum: q.s });
   return Object.assign(base, { type: 'type', label: 'Schreibe den ganzen Satz', small: true, prompt: q.q, expected: q.ans[0], x: q.x, sum: q.ans[0],
     match: v => ({ ok: q.ans.some(a => norm(a) === norm(v)) }) });
 }
+/* ------------------------------------------------------------------ */
+/* Zufallsgenerator: erzeugt immer neue Sätze, damit sich nichts wiederholt */
+/* ------------------------------------------------------------------ */
+const pick = a => a[rnd(a.length)];
+const J = (...p) => p.filter(Boolean).join(' ');
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const PEOPLE = ['girl', 'boy', 'teacher', 'woman', 'man', 'neighbour', 'doctor', 'singer', 'footballer', 'student'];
+const THINGS = ['phone', 'book', 'film', 'song', 'game', 'bike', 'jacket', 'car', 'bag', 'pizza'];
+const P_VP = ['lives next door', 'plays the guitar', 'speaks three languages', 'works in a hospital', 'sings in a band', 'teaches us maths', 'wins every race'];
+const T_VP = ['costs a lot of money', 'makes a lot of noise', 'is on the table', 'belongs to my sister', 'has a big screen', 'looks really old', 'comes from Japan'];
+const ADJ = ['very nice', 'a bit strange', 'really good', 'quite famous'];
+const SUBJ = ['I', 'we', 'they', 'Tom', 'my mum', 'Adele', 'she', 'he'];
+const P_OBJV = ['met', 'saw', 'knew', 'helped', 'invited'];
+const T_OBJV = ['bought', 'lost', 'borrowed', 'liked', 'found'];
+const WHEN = ['yesterday', 'last week', 'at the party', 'on holiday', 'in town'];
+const P_TAIL = ['is very nice', 'is my cousin', 'lives in London'];
+const T_TAIL = ['was great', 'is on the table', 'was very expensive'];
+const C1 = [
+  { cs: 'it', cv: 'rain', cf: 'rains', cr: 'tomorrow', rs: 'we', rv: 'stay', rr: 'at home' },
+  { cs: 'she', cv: 'study', cf: 'studies', cr: 'hard', rs: 'she', rv: 'pass', rr: 'the test' },
+  { cs: 'you', cv: 'hurry', cf: 'hurry', cr: '', rs: 'you', rv: 'catch', rr: 'the bus' },
+  { cs: 'he', cv: 'forget', cf: 'forgets', cr: 'his homework', rs: 'the teacher', rv: 'be', rr: 'angry' },
+  { cs: 'the weather', cv: 'be', cf: 'is', cr: 'nice on Saturday', rs: 'we', rv: 'go', rr: 'to the beach' },
+  { cs: 'I', cv: 'see', cf: 'see', cr: 'Tom tomorrow', rs: 'I', rv: 'tell', rr: 'him about the party' },
+  { cs: 'they', cv: 'win', cf: 'win', cr: 'this match', rs: 'they', rv: 'play', rr: 'in the final' },
+  { cs: 'Mum', cv: 'find', cf: 'finds', cr: 'my keys', rs: 'she', rv: 'give', rr: 'them to me' },
+  { cs: 'you', cv: 'eat', cf: 'eat', cr: 'too much chocolate', rs: 'you', rv: 'feel', rr: 'sick' },
+  { cs: 'we', cv: 'miss', cf: 'miss', cr: 'the bus', rs: 'we', rv: 'be', rr: 'late for school' },
+  { cs: 'Lisa', cv: 'practise', cf: 'practises', cr: 'every day', rs: 'she', rv: 'get', rr: 'better' },
+  { cs: 'the shop', cv: 'close', cf: 'closes', cr: 'early', rs: 'we', rv: 'buy', rr: 'nothing today' },
+  { cs: 'I', cv: 'have', cf: 'have', cr: 'enough money', rs: 'I', rv: 'buy', rr: 'a new phone' },
+  { cs: 'it', cv: 'snow', cf: 'snows', cr: 'tonight', rs: 'we', rv: 'build', rr: 'a snowman' },
+  { cs: 'my sister', cv: 'call', cf: 'calls', cr: 'me', rs: 'I', rv: 'tell', rr: 'her the news' },
+  { cs: 'you', cv: 'work', cf: 'work', cr: 'hard', rs: 'you', rv: 'pass', rr: 'the exam' }
+];
+const C2 = [
+  { cs: 'I', cp: 'had', ci: 'have', cr: 'more time', rs: 'I', rv: 'learn', rr: 'Spanish' },
+  { cs: 'she', cp: 'won', ci: 'win', cr: 'the lottery', rs: 'she', rv: 'buy', rr: 'a big house' },
+  { cs: 'we', cp: 'lived', ci: 'live', cr: 'by the sea', rs: 'we', rv: 'swim', rr: 'every day' },
+  { cs: 'he', cp: 'knew', ci: 'know', cr: 'the answer', rs: 'he', rv: 'tell', rr: 'us' },
+  { cs: 'they', cp: 'had', ci: 'have', cr: 'a garden', rs: 'they', rv: 'get', rr: 'a dog' },
+  { cs: 'I', cp: 'found', ci: 'find', cr: 'a wallet in the street', rs: 'I', rv: 'take', rr: 'it to the police' },
+  { cs: 'you', cp: 'spoke', ci: 'speak', cr: 'better English', rs: 'you', rv: 'get', rr: 'a better job' },
+  { cs: 'it', cp: 'were|was', ci: 'be', cr: 'sunny', rs: 'we', rv: 'play', rr: 'outside' },
+  { cs: 'I', cp: 'were|was', ci: 'be', cr: 'a bird', rs: 'I', rv: 'fly', rr: 'to the moon' },
+  { cs: 'my brother', cp: 'earned', ci: 'earn', cr: 'more money', rs: 'he', rv: 'buy', rr: 'a car' },
+  { cs: 'we', cp: 'had', ci: 'have', cr: 'wings', rs: 'we', rv: 'fly', rr: 'to school' },
+  { cs: 'the teacher', cp: 'gave', ci: 'give', cr: 'us no homework', rs: 'we', rv: 'be', rr: 'very happy' },
+  { cs: 'Tom', cp: 'were|was', ci: 'be', cr: 'taller', rs: 'he', rv: 'play', rr: 'basketball' },
+  { cs: 'I', cp: 'met', ci: 'meet', cr: 'a famous actor', rs: 'I', rv: 'ask', rr: 'for a photo' }
+];
+const c1 = d => ({ cond: J(d.cs, d.cf, d.cr), res: J(d.rs, 'will', d.rv, d.rr) });
+const c2 = d => ({ cond: J(d.cs, d.cp.split('|')[0], d.cr), res: J(d.rs, 'would', d.rv, d.rr) });
+const sent1 = d => { const x = c1(d); return 'If ' + x.cond + ', ' + x.res + '.'; };
+const sent2 = d => { const x = c2(d); return 'If ' + x.cond + ', ' + x.res + '.'; };
+
+const GEN = {
+  rel: [
+    () => { const per = rnd(2) === 0, n = pick(per ? PEOPLE : THINGS), vp = pick(per ? P_VP : T_VP);
+      return MC('The ' + n + ' ___ ' + vp + ' is ' + pick(ADJ) + '.', ['who', 'which', 'whose', 'what'], per ? 0 : 1, per ? n + ' bezeichnet eine Person, also who (oder that).' : n + ' bezeichnet eine Sache, also which (oder that).'); },
+    () => { const per = rnd(2) === 0, n = pick(per ? PEOPLE : THINGS), vp = pick(per ? P_VP : T_VP);
+      return GAP('I like the ' + n + ' ___ ' + vp + '.', [per ? 'who|that' : 'which|that'], per ? 'Person: who oder that.' : 'Sache: which oder that.'); },
+    () => { const per = rnd(2) === 0;
+      return ORD(per ? 'I know a ' + pick(PEOPLE) + ' who ' + pick(P_VP) + '.' : 'I have a ' + pick(THINGS) + ' which ' + pick(T_VP) + '.', 'Bezugswort, dann who oder which, dann das Verb.'); },
+    () => { const per = rnd(2) === 0, n = pick(per ? PEOPLE : THINGS), vp = pick(per ? P_VP : T_VP), a = pick(ADJ), ok = per ? 'who' : 'which', bad = per ? 'which' : 'who';
+      return MC('Which sentence is correct?', ['The ' + n + ' ' + ok + ' ' + vp + ' is ' + a + '.', 'The ' + n + ' ' + bad + ' ' + vp + ' is ' + a + '.', 'The ' + n + ' what ' + vp + ' is ' + a + '.', 'The ' + n + ' ' + ok + ' it ' + vp + ' is ' + a + '.'], 0, per ? 'Personen: who. Kein what und kein zusätzliches Pronomen.' : 'Sachen: which. Kein what und kein zusätzliches Pronomen.'); }
+  ],
+  contact: [
+    () => { const per = rnd(2) === 0, n = pick(per ? PEOPLE : THINGS), pro = per ? pick(['who', 'that']) : pick(['which', 'that']);
+      const objS = rnd(2) === 0;
+      const s = objS ? 'The ' + n + ' ' + pro + ' ' + pick(SUBJ) + ' ' + pick(per ? P_OBJV : T_OBJV) + ' ' + pick(WHEN) + ' ' + pick(per ? P_TAIL : T_TAIL) + '.'
+        : 'The ' + n + ' ' + pro + ' ' + pick(per ? P_VP : T_VP) + ' ' + (per ? 'is ' : 'is ') + pick(ADJ) + '.';
+      return MC('Can you leave out the pronoun? "' + s + '"', YN, objS ? 0 : 1, objS ? 'Nach dem Pronomen folgt ein Subjekt, also ist es Objekt und darf wegfallen.' : 'Nach dem Pronomen folgt ein Verb, also ist es Subjekt und muss bleiben.'); },
+    () => { const per = rnd(2) === 0, n = pick(per ? PEOPLE : THINGS), pro = per ? pick(['who', 'that']) : pick(['which', 'that']);
+      const mid = pick(SUBJ) + ' ' + pick(per ? P_OBJV : T_OBJV) + ' ' + pick(WHEN) + ' ' + pick(per ? P_TAIL : T_TAIL) + '.';
+      return TYP('Leave out the relative pronoun: The ' + n + ' ' + pro + ' ' + mid, ['The ' + n + ' ' + mid], 'Das Pronomen ist Objekt (danach folgt ein Subjekt) und darf wegfallen.'); },
+    () => { const per = rnd(2) === 0;
+      return ORD('The ' + pick(per ? PEOPLE : THINGS) + ' ' + pick(SUBJ) + ' ' + pick(per ? P_OBJV : T_OBJV) + ' ' + pick(WHEN) + ' ' + pick(per ? P_TAIL : T_TAIL) + '.', 'Contact clause: Bezugswort, Subjekt, Verb. Das Pronomen fehlt.'); },
+    () => { const n = pick(PEOPLE), v = pick(P_VP), a = pick(ADJ), s = pick(SUBJ), pv = pick(P_OBJV), t = pick(P_TAIL), w = pick(WHEN);
+      return MC('Which sentence is NOT correct?', ['The ' + n + ' ' + s + ' ' + pv + ' ' + w + ' ' + t + '.', 'The ' + n + ' who ' + s + ' ' + pv + ' ' + w + ' ' + t + '.', 'The ' + n + ' ' + v + ' is ' + a + '.', 'The ' + n + ' who ' + v + ' is ' + a + '.'], 2, 'In Satz 3 fehlt who. Hier wäre das Pronomen Subjekt und darf nicht fehlen.'); }
+  ],
+  cond1: [
+    () => { const d = pick(C1); return GAP('If ' + J(d.cs, '___ (' + d.cv + ')', d.cr) + ', ' + c1(d).res + '.', [d.cf], 'Im if-Satz steht das simple present.'); },
+    () => { const d = pick(C1); return GAP('If ' + c1(d).cond + ', ' + J(d.rs, '___ (' + d.rv + ')', d.rr) + '.', ['will ' + d.rv], 'Im Hauptsatz steht will plus Infinitiv.'); },
+    () => { const d = pick(C1); return ORD(sent1(d), 'Typ 1: if plus simple present, dann will plus Infinitiv.'); },
+    () => { const d = pick(C1), x = c1(d);
+      return MC('Which sentence is correct?', [sent1(d), 'If ' + J(d.cs, 'will', d.cv, d.cr) + ', ' + x.res + '.', 'If ' + x.cond + ', ' + J(d.rs, 'would', d.rv, d.rr) + '.'], 0, 'Typ 1: kein will im if-Satz und kein would im Hauptsatz.'); },
+    () => { const d = pick(C1), x = c1(d); return ORD(cap(x.res) + ' if ' + x.cond + '.', 'Steht der if-Satz hinten, entfällt das Komma.'); }
+  ],
+  cond2: [
+    () => { const d = pick(C2); return GAP('If ' + J(d.cs, '___ (' + d.ci + ')', d.cr) + ', ' + c2(d).res + '.', [d.cp], 'Im if-Satz steht das simple past (bei be: were).'); },
+    () => { const d = pick(C2); return GAP('If ' + c2(d).cond + ', ' + J(d.rs, '___ (' + d.rv + ')', d.rr) + '.', ['would ' + d.rv], 'Im Hauptsatz steht would plus Infinitiv.'); },
+    () => { const d = pick(C2); return ORD(sent2(d), 'Typ 2: if plus simple past, dann would plus Infinitiv.', d.cp.includes('|') ? ['If ' + c2(d).cond.replace(d.cp.split('|')[0], d.cp.split('|')[1]) + ', ' + c2(d).res + '.'] : []); },
+    () => { const d = pick(C2.filter(x => x.ci !== 'be')), x = c2(d);
+      return MC('Die Situation ist unwahrscheinlich. Which sentence is correct?', [sent2(d), 'If ' + J(d.cs, 'would', d.ci, d.cr) + ', ' + x.res + '.', 'If ' + x.cond + ', ' + J(d.rs, 'will', d.rv, d.rr) + '.'], 0, 'Typ 2: kein would im if-Satz und kein will im Hauptsatz.'); },
+    () => { const d = pick(C2), x = c2(d); return ORD(cap(x.res) + ' if ' + x.cond + '.', 'Steht der if-Satz hinten, entfällt das Komma.', d.cp.includes('|') ? [cap(x.res) + ' if ' + x.cond.replace(d.cp.split('|')[0], d.cp.split('|')[1]) + '.'] : []); }
+  ],
+  cond12: [
+    () => { const one = rnd(2) === 0, d = pick(one ? C1 : C2);
+      return MC('Which type is this sentence? "' + (one ? sent1(d) : sent2(d)) + '"', ['Type 1: probable situation', 'Type 2: unlikely or imaginary situation'], one ? 0 : 1, one ? 'if plus simple present, will im Hauptsatz: Typ 1.' : 'if plus simple past, would im Hauptsatz: Typ 2.'); },
+    () => { const one = rnd(2) === 0, d = pick(one ? C1 : C2);
+      const q = GAP('If ' + J(d.cs, '___ (' + (one ? d.cv : d.ci) + ')', d.cr) + ', ' + J(d.rs, '___ (' + d.rv + ')', d.rr) + '.', [one ? d.cf : d.cp, (one ? 'will ' : 'would ') + d.rv], one ? 'Typ 1: simple present und will.' : 'Typ 2: simple past und would.');
+      q.lab = one ? 'Die Situation ist wahrscheinlich (Typ 1). Setze ein.' : 'Die Situation ist unwahrscheinlich (Typ 2). Setze ein.'; return q; },
+    () => { const one = rnd(2) === 0, d = pick(one ? C1 : C2), x = one ? c1(d) : c2(d);
+      const q = MC('If ' + x.cond + ', ' + d.rs + ' ___ ' + J(d.rv, d.rr) + '.', ['will', 'would', 'did', 'does'], one ? 0 : 1, one ? 'Typ 1: will.' : 'Typ 2: would.');
+      q.lab = one ? 'Die Situation ist wahrscheinlich (Typ 1).' : 'Die Situation ist unwahrscheinlich (Typ 2).'; return q; },
+    () => { const one = rnd(2) === 0, d = pick(one ? C1 : C2); return ORD(one ? sent1(d) : sent2(d), one ? 'Typ 1.' : 'Typ 2.', !one && d.cp.includes('|') ? ['If ' + c2(d).cond.replace(d.cp.split('|')[0], d.cp.split('|')[1]) + ', ' + c2(d).res + '.'] : []); }
+  ]
+};
+function genQs(t, n) {
+  const out = [], seen = new Set();
+  for (let k = 0; out.length < n && k < n * 40; k++) {
+    const q = pick(GEN[t.id])(); const key = q.q || q.s;
+    if (seen.has(key)) continue; seen.add(key); out.push(q);
+  }
+  return out;
+}
+const genItems = (t, n) => genQs(t, n).map(q => gItem(t, q, 'gen'));
+
 const allGItems = () => GRAM.flatMap(t => t.qs.map((q, i) => gItem(t, q, i)));
 
 /* ------------------------------------------------------------------ */
@@ -874,12 +993,14 @@ VIEWS.vocab = () => {
 function topicStats(t) {
   let ok = 0, no = 0, seen = 0;
   t.qs.forEach((q, i) => { const r = gstat[t.id + ':' + i]; if (r) { ok += r.ok; no += r.no; seen++; } });
+  const gg = gstat[t.id + ':gen']; if (gg) { ok += gg.ok; no += gg.no; }
   return { ok, no, seen, rate: ok + no ? Math.round(ok / (ok + no) * 100) : null };
 }
 VIEWS.gram = id => {
   if (id) return topicView(GRAM.find(t => t.id === id));
   view(h('div', null,
-    h('div', { class: 'card' }, h('h2', null, 'Grammatik'), h('p', { class: 'mut' }, 'Wähle ein Thema. Lies zuerst die Erklärung, dann folgen die Übungen.')),
+    h('div', { class: 'card' }, h('h2', null, 'Grammatik'), h('p', { class: 'mut' }, 'Wähle ein Thema. Lies zuerst die Erklärung, dann folgen die Übungen. Die Zufallssätze werden bei jeder Runde neu gebaut und wiederholen sich nicht.'),
+      h('button', { class: 'btn primary', onclick: function mix() { runSession({ title: 'Grammatik-Mix', items: shuffle(GRAM.flatMap(t => genItems(t, 6))), record: recordItem, back: () => go('gram'), again: mix }); } }, 'Mix aus allen Themen: 30 neue Sätze')),
     h('div', { class: 'grid g2' }, GRAM.map(t => {
       const s = topicStats(t);
       return h('button', { class: 'card topic', onclick: () => go('gram', t.id) },
@@ -890,7 +1011,8 @@ VIEWS.gram = id => {
 };
 function topicView(t) {
   const items = () => t.qs.map((q, i) => gItem(t, q, i));
-  const startAll = () => runSession({ title: 'Grammar ' + t.no, items: shuffle(items()), record: recordItem, back: () => go('gram', t.id), again: startAll });
+  const startAll = () => runSession({ title: 'Grammar ' + t.no, items: shuffle(items().concat(genItems(t, 8))), record: recordItem, back: () => go('gram', t.id), again: startAll });
+  const startEndless = () => runSession({ title: 'Grammar ' + t.no + ' (Zufallssätze)', items: genItems(t, 20), record: recordItem, back: () => go('gram', t.id), again: startEndless });
   const startWeak = () => {
     const w = items().filter(it => { const r = gstat[it.gid]; return !r || r.no > r.ok || r.ok === 0; });
     if (!w.length) { alert('Alle Fragen sind schon sicher. Starte die komplette Übung.'); return; }
@@ -903,7 +1025,8 @@ function topicView(t) {
       t.rules.map(r => h('div', { class: 'rule' }, h('h3', null, r.h), h('p', null, r.p),
         r.ex ? h('ul', null, r.ex.map(x => h('li', null, exNode(x)))) : null)),
       h('div', { class: 'row', style: 'margin-top:18px' },
-        h('button', { class: 'btn primary', onclick: startAll }, 'Übungen starten (' + t.qs.length + ' Fragen)'),
+        h('button', { class: 'btn primary', onclick: startAll }, 'Übungen starten (' + t.qs.length + ' feste + 8 neue Sätze)'),
+        h('button', { class: 'btn', onclick: startEndless }, 'Endlos: 20 neue Zufallssätze'),
         h('button', { class: 'btn', onclick: startWeak }, 'Nur schwache Fragen')))));
 }
 
@@ -914,13 +1037,13 @@ function grade(p) { return p >= 92 ? 1 : p >= 81 ? 2 : p >= 67 ? 3 : p >= 50 ? 4
 VIEWS.exam = () => {
   const start = () => {
     const vs = vocabItems(shuffle(activeVocab()).slice(0, 12), 'mix').map(it => it.type === 'card' ? mkV(it.e, 'en2de') : it);
-    const gs = shuffle(allGItems()).slice(0, 18);
+    const gs = shuffle(allGItems()).slice(0, 12).concat(GRAM.flatMap(t => genItems(t, 2)));
     const items = shuffle(vs.concat(gs));
     runSession({ title: 'Prüfung', items, record: recordItem, back: () => go('exam'), again: start });
   };
   view(h('div', { class: 'card' },
     h('h2', null, 'Prüfung'),
-    h('p', { class: 'mut' }, 'Zwölf zufällige Vokabeln und achtzehn zufällige Grammatikfragen aus allen Themen, gemischt. Falsche Aufgaben kommen am Ende noch einmal, zählen aber nicht für die Wertung.'),
+    h('p', { class: 'mut' }, 'Zwölf zufällige Vokabeln und 22 Grammatikfragen (teils neu erzeugt) aus allen Themen, gemischt. Falsche Aufgaben kommen am Ende noch einmal, zählen aber nicht für die Wertung.'),
     h('p', null, 'Notenschlüssel: ab 92 Prozent Note 1, ab 81 Note 2, ab 67 Note 3, ab 50 Note 4, ab 30 Note 5.'),
     h('button', { class: 'btn primary', onclick: start }, 'Prüfung starten'),
     h('div', { style: 'margin-top:16px' }, hist.filter(x => x.title === 'Prüfung').slice(-5).reverse().map(x =>
