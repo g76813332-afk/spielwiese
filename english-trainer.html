@@ -328,6 +328,9 @@ speed|die Geschwindigkeit, das Tempo|The car was driving at high *speed*.
 product|das Produkt|This shop sells local *products*.
 `;
 const SECS = {};
+/* Diese Abschnitte sind standardmäßig deaktiviert (Schnellstart, Prüfung, Vokabel-Auswahl) */
+const OFF = ['U3A', 'U3B'];
+const activeVocab = () => VOCAB.filter(e => !OFF.includes(e.sec));
 let VOCAB = [];
 function buildVocab() {
   VOCAB = []; let sec = '';
@@ -820,7 +823,7 @@ VIEWS.home = () => {
         h('li', null, 'Bei den Bedingungssätzen zuerst die Erklärung lesen, danach die Übungen machen.')))));
   function tile(n, l) { return h('div', { class: 'tile' }, h('div', { class: 'n' }, String(n)), h('div', { class: 'l' }, l)); }
   function quickStart() {
-    const ws = pickWords(VOCAB, 10);
+    const ws = pickWords(activeVocab(), 10);
     runSession({ title: 'Schnellstart', items: vocabItems(ws, 'mix'), record: recordItem, back: () => go('home'), again: quickStart });
   }
 };
@@ -830,7 +833,7 @@ VIEWS.home = () => {
 /* ------------------------------------------------------------------ */
 VIEWS.vocab = () => {
   const secKeys = Object.keys(SECS).filter(k => VOCAB.some(e => e.sec === k));
-  const checks = secKeys.map(k => h('input', { type: 'checkbox', checked: true, value: k }));
+  const checks = secKeys.map(k => h('input', { type: 'checkbox', checked: !OFF.includes(k), value: k }));
   const modeDefs = [
     ['mix', 'Gemischt (empfohlen)', 'Abwechselnd tippen, auswählen und Lückensätze'],
     ['card', 'Karteikarten, Englisch zuerst', 'Umdrehen und selbst bewerten'],
@@ -910,7 +913,7 @@ function topicView(t) {
 function grade(p) { return p >= 92 ? 1 : p >= 81 ? 2 : p >= 67 ? 3 : p >= 50 ? 4 : p >= 30 ? 5 : 6; }
 VIEWS.exam = () => {
   const start = () => {
-    const vs = vocabItems(shuffle(VOCAB).slice(0, 12), 'mix').map(it => it.type === 'card' ? mkV(it.e, 'en2de') : it);
+    const vs = vocabItems(shuffle(activeVocab()).slice(0, 12), 'mix').map(it => it.type === 'card' ? mkV(it.e, 'en2de') : it);
     const gs = shuffle(allGItems()).slice(0, 18);
     const items = shuffle(vs.concat(gs));
     runSession({ title: 'Prüfung', items, record: recordItem, back: () => go('exam'), again: start });
