@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anpfiff 287</title>
+<style>
+:root{--rasen:#12633a;--rasen2:#0f5833;--linie:#e9f6ee;--karte:#ffffff;--text:#10231a;--grau:#5d6f65;--gelb:#ffd23f;--rot:#c9352b;--gruen:#138a4a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--text);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:repeating-linear-gradient(180deg,var(--rasen) 0 90px,var(--rasen2) 90px 180px)}
+.seite{max-width:720px;margin:0 auto;padding:16px}
+header{color:var(--linie);text-align:center;padding:6px 0 14px}
+header h1{margin:0;font-size:32px;letter-spacing:2px;text-transform:uppercase}
+header p{margin:0;opacity:.85;font-size:15px}
+.karte{background:var(--karte);border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.25);margin-bottom:14px}
+h2{margin:0 0 8px;font-size:22px}
+button{font:inherit;font-weight:600;cursor:pointer;touch-action:manipulation;border-radius:12px;border:2px solid #cfdcd4;background:#fff;color:var(--text);padding:11px 16px;min-height:48px}
+button:hover:not(:disabled){border-color:var(--rasen)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+button:disabled{cursor:default}
+button.haupt{background:var(--gelb);border-color:var(--gelb)}
+.menue{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.menue button{text-align:left;padding:16px}
+.menue small{display:block;font-weight:400;color:var(--grau)}
+.zeile{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rechts{margin-left:auto;font-weight:700}
+.klein{min-height:38px;padding:5px 12px;font-size:15px}
+.grau{color:var(--grau)}
+.frage{font-size:26px;font-weight:750;text-align:center;margin:12px 0}
+.antworten{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.richtig{background:#dff3e7!important;border-color:var(--gruen)!important}
+.falsch{background:#fbe3e1!important;border-color:var(--rot)!important}
+.meldung{min-height:56px;text-align:center;margin:10px 0}
+input[type=text]{width:100%;font:inherit;font-size:20px;padding:12px;border-radius:12px;border:2px solid #cfdcd4;text-align:center}
+/* Tor */
+.feld{position:relative;height:210px;border-radius:12px;overflow:hidden;background:linear-gradient(#8fd0ee 0 45%,#2c8a52 45%)}
+.tor{position:absolute;left:12%;right:12%;top:22px;height:112px;border:7px solid #fff;border-bottom:0;
+  background:repeating-linear-gradient(90deg,transparent 0 17px,rgba(255,255,255,.45) 17px 18px),repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.45) 17px 18px)}
+.wart{position:absolute;left:50%;top:62px;width:34px;height:70px;margin-left:-17px;transition:transform .35s ease-out}
+.wart i{position:absolute;display:block}
+.wart .kopf{left:7px;top:0;width:20px;height:20px;border-radius:50%;background:#f0c29a}
+.wart .rumpf{left:3px;top:21px;width:28px;height:30px;border-radius:6px;background:var(--gelb)}
+.wart .arme{left:-16px;top:24px;width:66px;height:8px;border-radius:4px;background:var(--gelb)}
+.wart .beine{left:6px;top:51px;width:22px;height:19px;border-left:8px solid #1d2b24;border-right:8px solid #1d2b24}
+.ball{position:absolute;left:50%;bottom:14px;width:30px;height:30px;margin-left:-15px;border-radius:50%;border:2px solid #111;
+  background:radial-gradient(circle at 50% 50%,#111 0 6px,#fff 7px);transition:all .45s ease-out}
+.punkte{display:flex;gap:6px;justify-content:center;margin:10px 0 0}
+.punkte i{width:18px;height:18px;border-radius:50%;background:#d5ded9}
+.punkte i.j{background:var(--gruen)}
+.punkte i.n{background:var(--rot)}
+table{width:100%;border-collapse:collapse}
+td{border-bottom:1px solid #e1e9e4;padding:9px 4px;vertical-align:top}
+td.de{width:42%}
+.zu{color:transparent!important;background:#dbe6df;border-radius:6px;cursor:pointer}
+.ex{display:block;color:var(--grau);font-size:15px;font-style:italic}
+.paare{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.paare button{min-height:86px;font-size:15px;padding:6px;overflow-wrap:anywhere;hyphens:auto}
+.paare button.wahl{background:#fff3c4;border-color:#c99a00}
+.paare button.weg{visibility:hidden}
+@media(max-width:520px){.menue,.antworten{grid-template-columns:1fr}.frage{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.ball,.wart{transition:none}}
+</style>
+</head>
+<body>
+<div class="seite">
+  <header><h1>Anpfiff 287</h1><p>Fußball-Vokabeln und Story, Unit 2, Seite 287</p></header>
+  <div id="app"></div>
+</div>
+<script>
+(function () {
+'use strict';
+/* Englisch, Deutsch, erlaubte Schreibweisen, Beispielsatz */
+var W = [
+  ['whistle', 'die (Triller-)Pfeife', ['whistle'], 'The coach has a loud whistle.'],
+  ['to blow a whistle (blew, blown)', 'pfeifen (auf der Trillerpfeife)', ['blow a whistle', 'blow the whistle'], 'The referee blew the whistle at full time.'],
+  ['free kick', 'der Freistoß', ['free kick'], 'We got a free kick near the goal.'],
+  ['to take a free kick', 'einen Freistoß ausführen', ['take a free kick'], 'Who is going to take the free kick?'],
+  ['to boo sb.', 'jn. ausbuhen', ['boo', 'boo sb', 'boo somebody', 'boo someone'], 'The fans booed the other team.'],
+  ['to dribble (a ball)', '(mit einem Ball) dribbeln', ['dribble', 'dribble a ball', 'dribble the ball'], 'She can dribble really fast.'],
+  ['to pass (a ball)', '(einen Ball) abspielen, passen', ['pass', 'pass a ball', 'pass the ball'], 'Pass the ball to me!'],
+  ['to head (a ball)', '(einen Ball) köpfen', ['head', 'head a ball', 'head the ball'], 'He headed the ball into the goal.'],
+  ['to miss a goal', 'ein Tor verpassen, am Tor vorbeischießen', ['miss a goal', 'miss the goal'], 'How could he miss that goal?'],
+  ['to save a goal', 'ein Tor verhindern', ['save a goal', 'save the goal'], 'Our goalkeeper saved a goal in the last second.'],
+  ['penalty', 'der Elfmeter; die Strafe', ['penalty'], 'The referee gave a penalty.'],
+  ['to go wrong', 'schiefgehen', ['go wrong'], 'I hope nothing will go wrong.'],
+  ['substitute', 'der Auswechselspieler / die Auswechselspielerin', ['substitute'], 'The substitute scored two minutes later.'],
+  ['to block sb.', 'jn. blockieren, blocken', ['block', 'block sb', 'block somebody', 'block someone'], 'You can block people who are rude online.'],
+  ['equipment (no plural)', 'die Ausrüstung', ['equipment'], 'Hockey players need a lot of equipment.'],
+  ['basket', 'der Korb', ['basket'], 'Put the apples in the basket.'],
+  ['to mention', 'erwähnen', ['mention'], 'Did she mention the match?'],
+  ['well-known', 'bekannt, wohlbekannt', ['well-known', 'well known'], 'He is a well-known player.'],
+  ['aim', 'das Ziel, die Absicht', ['aim'], 'Our aim is to win the cup.'],
+  ['reason (for)', 'der Grund (für)', ['reason', 'reason for'], 'Tell me the reason for your answer.'],
+  ['mind', 'die Gedanken, der Kopf', ['mind'], 'I have a lot on my mind.'],
+  ['sympathetic', 'mitfühlend', ['sympathetic'], 'My friend was very sympathetic when I was ill.'],
+  ['tough', '(knall)hart, schwierig', ['tough'], 'It was a tough match.']
+];
+/* Stolperfallen: Frage, Antworten (die erste ist richtig), Erklärung */
+var F = [
+  ['blow: Wie heißt das simple past?', ['blew', 'blowed', 'blown'], 'blow, blew, blown'],
+  ['blow: Wie heißt das past participle?', ['blown', 'blew', 'blowed'], 'blow, blew, blown'],
+  ['take: He ___ the free kick and scored. (Vergangenheit)', ['took', 'taked', 'taken'], 'take, took, taken'],
+  ['go: Everything ___ wrong yesterday.', ['went', 'goed', 'gone'], 'go, went, gone'],
+  ['Ronaldo is a ___ player.', ['well-known', 'well known', 'good-known'], 'Vor einem Nomen schreibt man well-known mit Bindestrich.'],
+  ['This singer is ___ all over the world.', ['well known', 'well-know', 'good known'], 'Nach is steht meist well known ohne Bindestrich.'],
+  ['Was heißt "sympathisch" auf Englisch?', ['nice, friendly', 'sympathetic', 'sympathical'], 'sympathetic bedeutet mitfühlend, nicht sympathisch.'],
+  ['Was bedeutet "sympathetic"?', ['mitfühlend', 'sympathisch', 'beliebt'], 'Falscher Freund: sympathetic = mitfühlend.'],
+  ['Welches Wort hat keinen Plural?', ['equipment', 'basket', 'whistle'], 'Man sagt equipment, nie equipments.'],
+  ['What is the reason ___ your smile?', ['for', 'of', 'from'], 'the reason for = der Grund für'],
+  ['There is something ___ my mind.', ['on', 'in', 'at'], 'on my mind = mir geht etwas durch den Kopf'],
+  ['"The goalkeeper saved the penalty." Was ist passiert?', ['Er hat den Elfmeter gehalten.', 'Er hat den Elfmeter verschossen.', 'Er hat eine Strafe bezahlt.'], 'save = halten, miss = verschießen']
+];
+
+var app = document.getElementById('app');
+var offen = lade();
+function lade() { try { return JSON.parse(localStorage.getItem('anpfiff287')) || {}; } catch (e) { return {}; } }
+function sichern() { try { localStorage.setItem('anpfiff287', JSON.stringify(offen)); } catch (e) {} }
+function el(tag, props, kinder) {
+  var e = document.createElement(tag), k;
+  for (k in (props || {})) { if (k === 'klick') e.addEventListener('click', props[k]); else if (k === 'text') e.textContent = props[k]; else e.setAttribute(k, props[k]); }
+  (kinder || []).forEach(function (c) { if (c) e.append(c); });
+  return e;
+}
+function knopf(text, fn, klasse) { return el('button', { type: 'button', text: text, klick: fn, 'class': klasse || '' }); }
+function mischen(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function sag(t) { try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.replace(/\(.*?\)|sb\./g, '').replace(/^to /, '')); u.lang = 'en-GB'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} }
+/* zuerst die Wörter, die zuletzt falsch waren */
+function auswahl(n) {
+  var alle = mischen(W);
+  alle.sort(function (a, b) { return (offen[b[0]] ? 1 : 0) - (offen[a[0]] ? 1 : 0); });
+  return mischen(alle.slice(0, n));
+}
+function merken(w, ok) { if (ok) delete offen[w[0]]; else offen[w[0]] = 1; sichern(); }
+function zeige(kinder) { app.replaceChildren.apply(app, kinder); window.scrollTo(0, 0); }
+function kopf(titel, stand) { return el('div', { 'class': 'zeile' }, [knopf('Menü', menue, 'klein'), el('h2', { text: titel, style: 'margin:0' }), el('span', { 'class': 'rechts', text: stand || '' })]); }
+
+function menue() {
+  var n = Object.keys(offen).length;
+  function wahl(titel, info, fn) { return el('button', { type: 'button', klick: fn }, [document.createTextNode(titel), el('small', { text: info })]); }
+  zeige([el('div', { 'class': 'karte' }, [
+    el('h2', { text: 'Was willst du spielen?' }),
+    el('p', { 'class': 'grau', text: n ? n + ' Wörter musst du noch üben. Sie kommen zuerst dran.' : W.length + ' Wörter und Ausdrücke warten auf dich.' }),
+    el('div', { 'class': 'menue' }, [
+      wahl('Lernen', 'Liste mit Abdecken und Anhören', lernen),
+      wahl('Elfmeterschießen', '10 Schüsse, richtig ist Tor', elfmeter),
+      wahl('Schreiben', 'Englisches Wort selbst tippen', schreiben),
+      wahl('Paare finden', 'Englisch und Deutsch verbinden', paare),
+      wahl('Stolperfallen', 'Unregelmäßige Formen und falsche Freunde', fallen)
+    ])
+  ])]);
+}
+
+function lernen() {
+  var zu = false, tbody = el('tbody');
+  W.forEach(function (w) {
+    var de = el('td', { 'class': 'de', text: w[1] });
+    de.addEventListener('click', function () { de.classList.remove('zu'); });
+    tbody.append(el('tr', {}, [el('td', {}, [el('b', { text: w[0] + ' ' }), knopf('Anhören', function () { sag(w[0]); }, 'klein'), el('span', { 'class': 'ex', text: w[3] })]), de]));
+  });
+  var b = knopf('Deutsch abdecken', function () {
+    zu = !zu; b.textContent = zu ? 'Deutsch zeigen' : 'Deutsch abdecken';
+    tbody.querySelectorAll('.de').forEach(function (td) { td.classList.toggle('zu', zu); });
+  }, 'haupt');
+  zeige([el('div', { 'class': 'karte' }, [kopf('Lernen'), el('p', { 'class': 'grau', text: 'Beim Abdecken: tippe auf ein graues Feld, um die Lösung zu sehen.' }), b, el('table', {}, [tbody])])]);
+}
+
+function elfmeter() {
+  var liste = auswahl(10), i = 0, tore = 0, verlauf = [];
+  function runde() {
+    if (i >= liste.length) return ende('Abpfiff', tore + ' von ' + liste.length + ' Toren', tore >= 9 ? 'Weltklasse.' : tore >= 6 ? 'Starkes Spiel.' : 'Weiter trainieren.', elfmeter);
+    var w = liste[i], deutsch = Math.random() < 0.5;
+    var ball = el('div', { 'class': 'ball' }), wart = el('div', { 'class': 'wart' }, ['kopf', 'rumpf', 'arme', 'beine'].map(function (c) { return el('i', { 'class': c }); }));
+    var meldung = el('div', { 'class': 'meldung' });
+    var opts = mischen([w].concat(mischen(W.filter(function (x) { return x !== w; })).slice(0, 3)));
+    var ecken = [[22, 130], [40, 80], [62, 80], [78, 130]];
+    var buttons = opts.map(function (o, k) {
+      return knopf(deutsch ? o[1] : o[0], function () {
+        var ok = o === w, ziel = ecken[k];
+        buttons.forEach(function (b, j) { b.disabled = true; if (opts[j] === w) b.classList.add('richtig'); });
+        if (!ok) buttons[k].classList.add('falsch');
+        ball.style.left = ziel[0] + '%'; ball.style.bottom = ziel[1] + 'px';
+        /* Bei Tor springt der Torwart in die falsche Ecke, sonst hält er */
+        var x = ok ? (ziel[0] < 50 ? 90 : -90) : (ziel[0] - 50) * 4;
+        wart.style.transform = 'translateX(' + x + 'px) rotate(' + (x < 0 ? -35 : 35) + 'deg)';
+        if (ok) tore++; verlauf[i] = ok; merken(w, ok);
+        meldung.append(el('b', { text: ok ? 'TOR!' : 'Gehalten!' }), el('div', { text: w[0] + ' = ' + w[1] }));
+        var weiter = knopf('Nächster Schuss', function () { i++; runde(); }, 'haupt');
+        meldung.append(weiter); weiter.focus();
+      });
+    });
+    var punkte = el('div', { 'class': 'punkte' }, liste.map(function (_, k) { return el('i', { 'class': k < i ? (verlauf[k] ? 'j' : 'n') : '' }); }));
+    zeige([el('div', { 'class': 'karte' }, [kopf('Elfmeter', tore + ' Tore'), punkte,
+      el('div', { 'class': 'frage', text: deutsch ? w[0] : w[1] }),
+      el('div', { 'class': 'feld' }, [el('div', { 'class': 'tor' }), wart, ball]),
+      meldung, el('div', { 'class': 'antworten' }, buttons)])]);
+  }
+  runde();
+}
+
+function norm(s) { return s.toLowerCase().replace(/[.!?]/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim().replace(/^to /, ''); }
+
+function schreiben() {
+  var liste = auswahl(W.length), i = 0, gut = 0;
+  function runde() {
+    if (i >= liste.length) return ende('Fertig', gut + ' von ' + liste.length + ' richtig', 'Die falschen Wörter kommen beim nächsten Mal zuerst.', schreiben);
+    var w = liste[i], fertig = false;
+    var feld = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Englisches Wort' });
+    var meldung = el('div', { 'class': 'meldung' });
+    var b = knopf('Prüfen', pruefen, 'haupt');
+    function pruefen() {
+      if (fertig) { i++; return runde(); }
+      if (!feld.value.trim()) return;
+      var ok = w[2].some(function (a) { return norm(a) === norm(feld.value); });
+      fertig = true; feld.readOnly = true; feld.classList.add(ok ? 'richtig' : 'falsch');
+      if (ok) gut++; merken(w, ok);
+      meldung.append(el('b', { text: ok ? 'Richtig' : 'Richtig wäre: ' + w[0] }), el('span', { 'class': 'ex', text: w[3] }));
+      b.textContent = 'Weiter'; sag(w[0]);
+    }
+    feld.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); pruefen(); } });
+    zeige([el('div', { 'class': 'karte' }, [kopf('Schreiben', (i + 1) + ' / ' + liste.length), el('div', { 'class': 'frage', text: w[1] }), el('p', { 'class': 'grau', text: 'Schreib es auf Englisch. "to" darfst du weglassen.' }), feld, meldung, b])]);
+    feld.focus();
+  }
+  runde();
+}
+
+function paare() {
+  var liste = auswahl(6), erste = null, gefunden = 0, fehler = 0;
+  var karten = [];
+  liste.forEach(function (w) { karten.push({ w: w, t: w[0] }, { w: w, t: w[1] }); });
+  var stand = el('p', { 'class': 'grau', text: 'Tippe zwei Karten an, die zusammengehören.' });
+  var gitter = el('div', { 'class': 'paare' }, mischen(karten).map(function (k) {
+    var b = knopf(k.t, function () {
+      if (erste && erste.b === b) { b.classList.remove('wahl'); erste = null; return; }
+      gitter.querySelectorAll('.falsch').forEach(function (x) { x.classList.remove('falsch'); });
+      if (!erste) { erste = { b: b, k: k }; b.classList.add('wahl'); return; }
+      erste.b.classList.remove('wahl');
+      if (erste.k.w === k.w) {
+        erste.b.classList.add('weg'); b.classList.add('weg'); gefunden++;
+        if (gefunden === liste.length) ende('Alle Paare gefunden', fehler + ' Fehlversuche', fehler ? 'Versuch es nochmal ohne Fehler.' : 'Perfekt.', paare);
+      } else { fehler++; erste.b.classList.add('falsch'); b.classList.add('falsch'); stand.textContent = 'Das passt nicht. Fehlversuche: ' + fehler; }
+      erste = null;
+    });
+    return b;
+  }));
+  zeige([el('div', { 'class': 'karte' }, [kopf('Paare finden'), stand, gitter])]);
+}
+
+function fallen() {
+  var liste = mischen(F), i = 0, gut = 0;
+  function runde() {
+    if (i >= liste.length) return ende('Fertig', gut + ' von ' + liste.length + ' richtig', gut === liste.length ? 'Keine Falle erwischt dich.' : 'Gleich nochmal probieren.', fallen);
+    var q = liste[i], meldung = el('div', { 'class': 'meldung' });
+    var opts = mischen(q[1]);
+    var buttons = opts.map(function (o, k) {
+      return knopf(o, function () {
+        var ok = o === q[1][0];
+        buttons.forEach(function (b, j) { b.disabled = true; if (opts[j] === q[1][0]) b.classList.add('richtig'); });
+        if (ok) gut++; else buttons[k].classList.add('falsch');
+        var weiter = knopf('Weiter', function () { i++; runde(); }, 'haupt');
+        meldung.append(el('div', { text: q[2] }), weiter); weiter.focus();
+      });
+    });
+    zeige([el('div', { 'class': 'karte' }, [kopf('Stolperfallen', (i + 1) + ' / ' + liste.length), el('div', { 'class': 'frage', text: q[0] }), el('div', { 'class': 'antworten' }, buttons), meldung])]);
+  }
+  runde();
+}
+
+function ende(titel, stand, text, nochmal) {
+  zeige([el('div', { 'class': 'karte' }, [kopf(titel), el('div', { 'class': 'frage', text: stand }), el('p', { text: text, style: 'text-align:center' }),
+    el('div', { 'class': 'zeile', style: 'justify-content:center' }, [knopf('Nochmal', nochmal, 'haupt'), knopf('Menü', menue)])])]);
+}
+menue();
+})();
+</script>
+</body>
+</html>
